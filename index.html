@@ -258,6 +258,44 @@
     let cachedPreviewWorkbook = null;
     const DOCFLOW_XLSX_CDN = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 
+
+    // Shared display helpers used by the document cards and secure preview.
+    // Keep all dynamic text escaped before inserting it into HTML.
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>\"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '\"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    function fileExt(fileName) {
+      const name = String(fileName == null ? '' : fileName).trim();
+      const dot = name.lastIndexOf('.');
+      if (dot <= 0 || dot === name.length - 1) return 'FILE';
+      return name.slice(dot + 1).toUpperCase();
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '—';
+      return date.toLocaleString('en-PH', {
+        year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function statusBadge(status) {
+      const value = String(status == null ? 'pending' : status).trim().toLowerCase();
+      const knownStatuses = ['pending', 'uploading', 'approved', 'rejected', 'finished'];
+      const cssStatus = knownStatuses.includes(value) ? value : 'pending';
+      const label = value ? value.replace(/[_-]+/g, ' ') : 'pending';
+      return '<span class="status ' + cssStatus + '">' + escapeHtml(label) + '</span>';
+    }
+
     async function apiCall(action, payload = {}) {
       if (!SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY.includes('PASTE_YOUR_')) {
         throw new Error('Configure the Supabase publishable key in index.html before using DOCFLOW.');
