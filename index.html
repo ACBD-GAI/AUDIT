@@ -57,6 +57,20 @@
     .excel-load-more-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;background:#fff8e5;border-bottom:1px solid #f0dfb4;color:#85611b;font:10px/1.4 Arial,sans-serif}
     .excel-load-more-wrap button{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
     .sender-preview-notice{font-size:11px;line-height:1.5;color:#526071;background:#f1f6f8;border:1px solid #dbe5ea;border-radius:9px;padding:9px 11px;margin-top:10px}
+
+    .collaborator-panel{margin-top:12px;padding:12px;border:1px solid #dfe8ec;border-radius:11px;background:#f7fafb}
+    .collaborator-title{font-size:11px;font-weight:850;color:#344657;display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .collaborator-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .collaborator-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:99px;background:#eaf2f4;color:#435668;font-size:10px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+    .collaborator-add{display:flex;gap:7px;margin-top:10px}
+    .collaborator-add input{min-width:0;flex:1;width:100%;border:1px solid #dce3e9;border-radius:9px;padding:9px 10px;font-size:11px;outline:none}
+    .collaborator-add .btn{padding:8px 10px;font-size:10px;white-space:nowrap}
+    .job-state{margin-top:9px;padding:9px 10px;border-radius:9px;background:#f3f6f8;color:#506273;font-size:11px;line-height:1.5}
+    .job-state strong{color:#263747}
+    .job-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+    .job-actions .btn{padding:8px 11px;font-size:11px}
+    .status.finished{background:#e9f1ff;color:#2857a5}
+    @media(max-width:560px){.collaborator-add{flex-direction:column}.collaborator-add .btn{width:100%}}
   </style>
 </head>
 <body>
@@ -140,7 +154,7 @@
         </aside>
 
         <section class="panel">
-          <div class="tabrow"><button class="tab active" type="button" data-tab="submitted" onclick="switchTab('submitted')">My submissions</button><button class="tab" type="button" data-tab="assigned" onclick="switchTab('assigned')">For my review</button></div>
+          <div class="tabrow"><button class="tab active" type="button" data-tab="submitted" onclick="switchTab('submitted')">My submissions</button><button class="tab" type="button" data-tab="assigned" onclick="switchTab('assigned')">For my review</button><button class="tab" type="button" data-tab="collaborating" onclick="switchTab('collaborating')">My jobs</button></div>
           <div class="listhead"><h2 id="listTitle">My submissions</h2><span class="count" id="listCount">0 files</span></div>
           <div id="documentList" class="doclist"><div class="empty"><b>No documents yet</b>Your submitted documents will appear here.</div></div>
         </section>
@@ -226,7 +240,7 @@
     let otpPurpose = '';
     let sessionToken = localStorage.getItem('docflow_session') || '';
     let currentUser = null;
-    let dashboardData = { submitted: [], assigned: [] };
+    let dashboardData = { submitted: [], assigned: [], collaborating: [] };
     let activeTab = 'submitted';
     let activePreviewId = '';
     let activeWorkbook = null;
@@ -490,9 +504,11 @@
 
     function dashboardKey(data) {
       const summarize = docs => (docs || []).map(d => [
-        d.id, d.status, d.reviewer_comment || '', d.updated_at || '', d.reviewed_at || '', d.created_at || ''
+        d.id, d.status, d.reviewer_comment || '', d.updated_at || '', d.reviewed_at || '', d.created_at || '',
+        d.job_status || '', d.job_claimed_by || '', d.job_claimed_at || '', d.job_finished_at || '',
+        (d.collaborators || []).map(c => c.collaborator_id + ':' + c.collaborator_email).join(',')
       ].join('~')).join('|');
-      return summarize(data.submitted) + '||' + summarize(data.assigned);
+      return summarize(data.submitted) + '||' + summarize(data.assigned) + '||' + summarize(data.collaborating);
     }
     function updateDashboardDisplay(forceRender=false) {
       document.getElementById('statSubmitted').textContent=dashboardData.submitted.length;
@@ -506,7 +522,7 @@
     }
     function applyDashboardData(data, forceRender=false) {
       currentUser=data.user || currentUser;
-      dashboardData={submitted:data.submitted||[],assigned:data.assigned||[]};
+      dashboardData={submitted:data.submitted||[],assigned:data.assigned||[],collaborating:data.collaborating||[]};
       document.getElementById('userName').textContent=currentUser.fullName;
       document.getElementById('userEmail').textContent=currentUser.email;
       document.getElementById('userAvatar').textContent=(currentUser.fullName||'U').trim().charAt(0).toUpperCase();
@@ -603,7 +619,7 @@
     async function signOut() {
       stopDashboardSync();
       try { if(sessionToken) await apiCall('signOut',{token:sessionToken}); } catch(ignored) {}
-      localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; dashboardData={submitted:[],assigned:[]};
+      localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; dashboardData={submitted:[],assigned:[],collaborating:[]};
       cachedPreviewWorkbook=null;
       document.getElementById('password').value='';
       backToEmail(); showAuth(); setAuthMode('login');
@@ -611,7 +627,7 @@
     function switchTab(tab) {
       activeTab=tab;
       document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===tab));
-      document.getElementById('listTitle').textContent=tab==='submitted'?'My submissions':'Documents assigned to me';
+      document.getElementById('listTitle').textContent=tab==='submitted'?'My submissions':tab==='assigned'?'Documents assigned to me':'Jobs assigned to me';
       renderDocuments();
     }
     function escapeHtml(value) {
@@ -625,16 +641,21 @@
     function fileExt(name) { const p=String(name||'').split('.'); return p.length>1?p.pop().slice(0,5).toUpperCase():'FILE'; }
     function statusBadge(status) { const s=String(status||'pending'); return '<span class="status '+escapeHtml(s)+'">'+escapeHtml(s)+'</span>'; }
     function renderDocuments() {
-      const docs=activeTab==='submitted'?dashboardData.submitted:dashboardData.assigned;
+      const docs=activeTab==='submitted'?dashboardData.submitted:activeTab==='assigned'?dashboardData.assigned:dashboardData.collaborating;
       const list=document.getElementById('documentList');
       document.getElementById('listCount').textContent=docs.length+' file'+(docs.length===1?'':'s');
       if(!docs.length) {
         list.innerHTML=activeTab==='submitted'
           ? '<div class="empty"><b>No submissions yet</b>Use the form to upload your first document for review.</div>'
-          : '<div class="empty"><b>No documents assigned to you</b>When a co-worker assigns a document to your email, it will appear here.</div>';
+          : activeTab==='assigned'
+            ? '<div class="empty"><b>No documents assigned to you</b>When a co-worker assigns a document to your email, it will appear here.</div>'
+            : '<div class="empty"><b>No collaborator jobs yet</b>When a document owner adds you as a collaborator, the job will appear here.</div>';
         return;
       }
-      list.innerHTML=docs.map(doc=>activeTab==='submitted'?submissionCard(doc):reviewCard(doc)).join('');
+      list.innerHTML=docs.map(doc=>activeTab==='submitted'?submissionCard(doc):activeTab==='assigned'?reviewCard(doc):collaboratorJobCard(doc)).join('');
+    }
+    function collaboratorNames(doc) {
+      return (doc.collaborators||[]).map(c => '<span class="collaborator-chip">'+escapeHtml(c.collaborator_name||c.collaborator_email)+'</span>').join('');
     }
     function submissionCard(d) {
       const canPreview=d.status!=='uploading';
@@ -652,10 +673,28 @@
       const downloadAction=canDownload
         ? '<button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>'
         : '';
+      const collaborators=d.collaborators||[];
+      const claimedName=d.job_claimed_by_name||d.job_claimed_by_email||'A collaborator';
+      const jobState=d.status==='rejected'
+        ? '<div class="job-state"><strong>Job unavailable.</strong> The document was rejected, so collaborators cannot accept or download it.</div>'
+        : d.job_status==='finished'
+          ? '<div class="job-state"><strong>Job finished.</strong> Completed by '+escapeHtml(claimedName)+'.</div>'
+          : d.job_status==='claimed'
+            ? '<div class="job-state"><strong>Job accepted.</strong> '+escapeHtml(claimedName)+' has taken this job. Other collaborators cannot download it.</div>'
+            : collaborators.length
+              ? '<div class="job-state">Waiting for one collaborator to accept this job. Only the person who accepts can download the file.</div>'
+              : '<div class="job-state">No collaborator has been added to this job yet.</div>';
+      const canAdd=['pending','approved'].includes(d.status) && d.job_status!=='claimed' && d.job_status!=='finished';
+      const collaboratorPanel=(['pending','approved'].includes(d.status) || collaborators.length)
+        ? '<div class="collaborator-panel"><div class="collaborator-title"><span>COLLABORATORS</span><span class="mutedsmall">'+collaborators.length+' added</span></div>'+
+          (collaborators.length?'<div class="collaborator-list">'+collaboratorNames(d)+'</div>':'<div class="mutedsmall" style="margin-top:6px">No collaborators added yet.</div>')+
+          jobState+
+          (canAdd?'<div class="collaborator-add"><input id="collab-email-'+escapeHtml(d.id)+'" type="email" maxlength="254" placeholder="Friend’s registered DOCFLOW email"><button class="btn btn-soft" data-action="add-collaborator" data-id="'+escapeHtml(d.id)+'">＋ Add collaborator</button></div><div class="mutedsmall" style="margin-top:6px">Add one or more registered DOCFLOW users. They must accept the job before downloading. Only one person can claim it.</div>':'')+
+          '</div>' : '';
       return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name||d.reviewer_email||'Assigned reviewer')+' · '+escapeHtml(d.reviewer_email||'')+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
         (d.uploader_note?'<div class="docnote">Your note: '+escapeHtml(d.uploader_note)+'</div>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Reviewer comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        statusMessage+'<div class="docactions">'+previewAction+downloadAction+'</div></article>';
+        statusMessage+'<div class="docactions">'+previewAction+downloadAction+'</div>'+collaboratorPanel+'</article>';
     }
     function reviewCard(d) {
       const actionable=d.status==='pending';
@@ -665,6 +704,35 @@
         (d.reviewer_comment?'<div class="docnote"><strong>Your comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
         '<div class="docactions"><button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview for checking</button>'+
         (actionable?'<button class="btn btn-success" data-action="approve" data-id="'+escapeHtml(d.id)+'">✓ Approve</button><button class="btn btn-danger" data-action="reject" data-id="'+escapeHtml(d.id)+'">✕ Reject</button>':'')+'</div></article>';
+    }
+    function collaboratorJobCard(d) {
+      const iClaimed=d.job_claimed_by===currentUser?.id;
+      const claimedByOther=!!d.job_claimed_by && !iClaimed;
+      const finished=d.job_status==='finished' || !!d.job_finished_at;
+      const canPreview=iClaimed && !finished && d.status==='approved';
+      let state='';
+      let actions='';
+      if (finished) {
+        state='<div class="job-state"><strong>FINISHED.</strong> This job was completed by '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'the assigned collaborator')+'. Downloads are closed.</div>';
+      } else if (claimedByOther) {
+        state='<div class="job-state"><strong>JOB TAKEN.</strong> '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'Another collaborator')+' accepted this job. Downloading is disabled for other collaborators.</div>';
+      } else if (iClaimed) {
+        state='<div class="job-state"><strong>YOU ACCEPTED THIS JOB.</strong> You are the only collaborator who can download the file. Mark it Finished when your work is complete.</div>';
+        if (d.status==='approved') actions+='<button class="btn btn-success" data-action="download-job" data-id="'+escapeHtml(d.id)+'">↓ Download job file</button>';
+        actions+='<button class="btn btn-soft" data-action="finish-job" data-id="'+escapeHtml(d.id)+'">✓ Mark as Finished</button>';
+      } else if (d.status==='approved' && d.job_status!=='finished') {
+        state='<div class="job-state"><strong>AVAILABLE TO CLAIM.</strong> Confirm that you want this job. Once accepted, only you can download the file.</div>';
+        actions+='<button class="btn btn-primary" data-action="claim-job" data-id="'+escapeHtml(d.id)+'">Accept job &amp; download</button>';
+      } else if (d.status==='pending') {
+        state='<div class="job-state">This document is awaiting reviewer approval. You can accept and download the job after it is approved.</div>';
+      } else {
+        state='<div class="job-state">This document is '+escapeHtml(d.status)+'. The job cannot be accepted or downloaded.</div>';
+      }
+      if (canPreview) actions='<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview job file</button>'+actions;
+      return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">From: '+escapeHtml(d.uploader_name||'Document owner')+' · '+escapeHtml(d.uploader_email||'')+'<br>Added to your jobs: '+escapeHtml(formatDate(d.collaboration_added_at||d.created_at))+'</div></div>'+statusBadge(d.status)+'</div>'+
+        (d.uploader_note?'<div class="docnote"><strong>Owner’s instructions:</strong> '+escapeHtml(d.uploader_note)+'</div>':'')+
+        (d.reviewer_comment?'<div class="docnote"><strong>Review comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+state+
+        '<div class="job-actions">'+actions+'</div></article>';
     }
     function fileChanged() {
       const f=document.getElementById('fileInput').files[0];
@@ -737,7 +805,7 @@
     }
 
     function findDocument(id) {
-      return [...dashboardData.submitted, ...dashboardData.assigned].find(d => String(d.id) === String(id));
+      return [...dashboardData.submitted, ...dashboardData.assigned, ...dashboardData.collaborating].find(d => String(d.id) === String(id));
     }
     function showPreviewMessage(title, message, detail) {
       const body = document.getElementById('previewBody');
@@ -814,7 +882,13 @@
       activeWorkbook = null;
       activePreviewRenderState = null;
       activePreviewIsSender = dashboardData.submitted.some(item => String(item.id) === String(id));
-      activePreviewCanDownload = !activePreviewIsSender || doc.status === 'approved';
+      const isCollaborator = dashboardData.collaborating.some(item => String(item.id) === String(id));
+      const isReviewer = dashboardData.assigned.some(item => String(item.id) === String(id));
+      activePreviewCanDownload = activePreviewIsSender
+        ? doc.status === 'approved'
+        : isCollaborator
+          ? doc.status === 'approved' && doc.job_claimed_by === currentUser?.id && doc.job_status === 'claimed'
+          : isReviewer;
       const requestNumber = ++previewRequestNumber;
       const overlay = document.getElementById('previewOverlay');
       const body = document.getElementById('previewBody');
@@ -832,7 +906,17 @@
             : doc.status === 'rejected'
               ? 'This document was rejected. You can preview it, but downloading is unavailable.'
               : 'You can preview this submitted document. Download becomes available after approval.')
-        : 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
+        : isCollaborator
+          ? (doc.job_status === 'finished'
+              ? 'This job is finished. Collaborator downloads are closed.'
+              : doc.job_claimed_by === currentUser?.id && doc.job_status === 'claimed'
+                ? 'You accepted this job. You can download the file from My jobs.'
+                : doc.job_claimed_by
+                  ? 'This job was accepted by another collaborator. You can preview, but cannot download.'
+                  : doc.status === 'approved'
+                    ? 'Accept this job in My jobs before downloading. Other collaborators cannot download it.'
+                    : 'You can preview this document while it awaits approval. Download and job acceptance are not available yet.')
+          : 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
       tabs.innerHTML = '';
       tabs.classList.add('hidden');
       document.getElementById('previewSpreadsheetTools').classList.add('hidden');
@@ -1309,6 +1393,47 @@
       });
     }
 
+    async function addCollaborator(id, button) {
+      const input=document.getElementById('collab-email-'+id);
+      const email=(input?.value||'').trim();
+      if(!email) { alert('Enter the registered DOCFLOW email of your collaborator.'); return; }
+      const doc=dashboardData.submitted.find(item=>String(item.id)===String(id));
+      if(!doc) { alert('This submission is not available. Refresh and try again.'); return; }
+      try {
+        const result=await apiCall('addCollaborator',{token:sessionToken,documentId:id,email});
+        doc.collaborators=doc.collaborators||[];
+        if(!doc.collaborators.some(item=>item.collaborator_id===result.collaborator.id)) doc.collaborators.push(result.collaborator);
+        doc.job_status=result.jobStatus||'available';
+        if(input) input.value='';
+        updateDashboardDisplay(true);
+      } catch(err) { alert(err.message); }
+      finally { if(button) button.disabled=false; }
+    }
+    async function claimJobAndDownload(id) {
+      const doc=dashboardData.collaborating.find(item=>String(item.id)===String(id));
+      if(!doc) throw new Error('This collaborator job is not available. Refresh and try again.');
+      const yes=window.confirm('Do you want to accept this job? Once accepted, you will be the only collaborator allowed to download the file.');
+      if(!yes) return;
+      const result=await apiCall('claimDocumentJob',{token:sessionToken,documentId:id});
+      doc.job_status='claimed';
+      doc.job_claimed_by=currentUser.id;
+      doc.job_claimed_at=result.claimedAt||new Date().toISOString();
+      doc.job_claimed_by_name=currentUser.fullName;
+      doc.job_claimed_by_email=currentUser.email;
+      updateDashboardDisplay(true);
+      await openDocument(id,true);
+    }
+    async function finishCollaboratorJob(id) {
+      const doc=dashboardData.collaborating.find(item=>String(item.id)===String(id));
+      if(!doc) throw new Error('This collaborator job is not available. Refresh and try again.');
+      if(!window.confirm('Mark this job as FINISHED? Other collaborators will still not be able to download it.')) return;
+      const result=await apiCall('finishDocumentJob',{token:sessionToken,documentId:id});
+      doc.job_status='finished';
+      doc.job_finished_at=result.finishedAt||new Date().toISOString();
+      updateDashboardDisplay(true);
+      void refreshDashboard({silent:true});
+    }
+
     async function reviewAction(id, decision) {
       const field=document.getElementById('comment-'+id);
       const comment=field?field.value.trim():'';
@@ -1363,6 +1488,10 @@
         if(action==='download') await openDocument(id,true);
         if(action==='preview') await previewDocument(id);
         if(action==='approve'||action==='reject') await reviewAction(id,action==='approve'?'approved':'rejected');
+        if(action==='add-collaborator') await addCollaborator(id,btn);
+        if(action==='claim-job') await claimJobAndDownload(id);
+        if(action==='download-job') await openDocument(id,true);
+        if(action==='finish-job') await finishCollaboratorJob(id);
       } catch(err) { alert(err.message); }
       finally { btn.disabled=false; }
     });
