@@ -925,6 +925,8 @@
         visibleCols.push({index:c,width,hidden});
       }
       for (let r = range.s.r; r <= range.e.r && visibleRows.length < maxRows; r++) {
+        // Hide worksheet row 2 in the DOCFLOW preview only; the uploaded workbook stays unchanged.
+        if (r === 1) continue;
         const info = rowMeta[r];
         const height = getExcelRowHeight(info);
         if (height > 0) visibleRows.push({index:r,height});
@@ -1001,7 +1003,7 @@
       const totalPagesWide = Math.max(1, breaks.colBreaks.size + 1);
       const totalPagesTall = Math.max(1, breaks.rowBreaks.size + 1);
       body.innerHTML = html;
-      document.getElementById('previewHint').textContent = sheetName+' · full original A–V worksheet · row 1 and all header rows retained · '+visibleRows.length.toLocaleString()+' visible rows';
+      document.getElementById('previewHint').textContent = sheetName+' · full original A–V worksheet · row 2 hidden in preview · '+visibleRows.length.toLocaleString()+' visible rows';
       document.getElementById('previewPageInfo').textContent = 'A:V full worksheet · '+pageInfo.name+' '+pageInfo.orientation+' · about '+(totalPagesWide*totalPagesTall)+' page'+(totalPagesWide*totalPagesTall===1?'':'s')+(selected.isPrintArea?' · print area outline '+window.XLSX.utils.encode_range(selected.range):' · no saved print area found');
       updatePreviewZoom(activePreviewScale);
       if (totalRows > maxRows || totalCols > maxCols) {
