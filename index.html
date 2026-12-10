@@ -62,6 +62,13 @@
     .session-restore-card h1{margin-bottom:10px}
     .session-restore-card .sub{margin-bottom:0}
     .session-restore-card .spinner{margin:0 auto 16px}
+    /* No frozen spreadsheet rows or columns: headers and row numbers scroll with the sheet. */
+    .excel-preview-table th.excel-colhead{position:relative!important;top:auto!important;left:auto!important;z-index:auto!important}
+    .excel-preview-table th.excel-rownum,
+    .excel-preview-table thead th.excel-rownum,
+    .excel-preview-table tbody tr:first-child>td,
+    .excel-preview-table tbody tr:first-child>th,
+    .excel-preview-table tbody tr:first-child>.excel-rownum{position:static!important;top:auto!important;left:auto!important;z-index:auto!important}
   </style>
 </head>
 <body>
@@ -255,7 +262,11 @@
       try { result = await response.json(); }
       catch (ignored) { throw new Error('DOCFLOW returned an unreadable response. Check that the Edge Function is deployed.'); }
       if (!response.ok || !result || result.ok !== true) {
-        const error = new Error(result && result.message ? result.message : 'The DOCFLOW server returned an unexpected response.');
+        let message = result && result.message ? result.message : 'The DOCFLOW server returned an unexpected response.';
+        if (/Unknown DOCFLOW action/i.test(message)) {
+          message = 'The DOCFLOW website and Supabase API are on different versions. Deploy the matching docflow-api function from the supplied update package, then refresh the website.';
+        }
+        const error = new Error(message);
         error.status = response.status;
         throw error;
       }
