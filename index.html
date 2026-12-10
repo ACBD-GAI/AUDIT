@@ -57,6 +57,20 @@
     .excel-load-more-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;background:#fff8e5;border-bottom:1px solid #f0dfb4;color:#85611b;font:10px/1.4 Arial,sans-serif}
     .excel-load-more-wrap button{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
     .sender-preview-notice{font-size:11px;line-height:1.5;color:#526071;background:#f1f6f8;border:1px solid #dbe5ea;border-radius:9px;padding:9px 11px;margin-top:10px}
+    .docflow-dialog-overlay{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,25,38,.58);backdrop-filter:blur(3px)}
+    .docflow-dialog-overlay.hidden{display:none!important}
+    .docflow-dialog{width:min(430px,100%);background:#fff;border:1px solid #e1e8ed;border-radius:18px;box-shadow:0 24px 80px rgba(6,20,32,.30);overflow:hidden;animation:docflowDialogIn .16s ease-out}
+    @keyframes docflowDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .docflow-dialog-top{display:flex;align-items:center;gap:11px;padding:18px 20px 13px}
+    .docflow-dialog-mark{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#0b806f,#15a58f);font-weight:850}
+    .docflow-dialog-heading{min-width:0;flex:1}
+    .docflow-dialog-heading strong{display:block;font-size:14px;color:#182230}
+    .docflow-dialog-heading small{display:block;margin-top:3px;font-size:9px;letter-spacing:.14em;font-weight:800;color:#84909d}
+    .docflow-dialog-message{padding:3px 20px 20px;color:#526071;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+    .docflow-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:13px 20px 18px;border-top:1px solid #edf1f3;background:#fafcfd}
+    .docflow-dialog-actions .btn{min-width:94px}
+    .docflow-dialog-actions .hidden{display:none!important}
+    @media(max-width:480px){.docflow-dialog{border-radius:15px}.docflow-dialog-top{padding:16px 16px 11px}.docflow-dialog-message{padding:3px 16px 17px}.docflow-dialog-actions{padding:12px 16px 15px}}
 
     .friends-manager{border:1px solid var(--line);border-radius:12px;padding:13px;background:#f8fafb;margin-bottom:12px}
     .friends-manager h3{font-size:13px;margin:0 0 5px}.friends-manager p{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.5}
@@ -210,6 +224,20 @@
     </section>
   </div>
 
+  <div id="docflowDialogOverlay" class="docflow-dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="docflowDialogTitle" aria-describedby="docflowDialogMessage">
+    <section class="docflow-dialog">
+      <header class="docflow-dialog-top">
+        <div class="docflow-dialog-mark">D</div>
+        <div class="docflow-dialog-heading"><strong id="docflowDialogTitle">DOCFLOW</strong><small>DOCUMENT APPROVAL PORTAL</small></div>
+      </header>
+      <div id="docflowDialogMessage" class="docflow-dialog-message"></div>
+      <footer class="docflow-dialog-actions">
+        <button id="docflowDialogCancel" class="btn btn-line hidden" type="button">Cancel</button>
+        <button id="docflowDialogConfirm" class="btn btn-primary" type="button">OK</button>
+      </footer>
+    </section>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Full SheetJS build is required for legacy .xls workbooks as well as .xlsx and .csv. -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -296,6 +324,45 @@
       return '<span class="status ' + cssStatus + '">' + escapeHtml(label) + '</span>';
     }
 
+    // App-owned dialogs replace browser alert()/confirm() boxes, which display the website URL.
+    let docflowDialogResolver = null;
+    function closeDocflowDialog(value) {
+      const overlay = document.getElementById('docflowDialogOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      const resolve = docflowDialogResolver;
+      docflowDialogResolver = null;
+      if (resolve) resolve(value);
+    }
+    function showDocflowDialog(message, options = {}) {
+      const overlay = document.getElementById('docflowDialogOverlay');
+      const title = document.getElementById('docflowDialogTitle');
+      const messageEl = document.getElementById('docflowDialogMessage');
+      const cancelBtn = document.getElementById('docflowDialogCancel');
+      const confirmBtn = document.getElementById('docflowDialogConfirm');
+      const isConfirm = options.confirm === true;
+      if (docflowDialogResolver) closeDocflowDialog(false);
+      title.textContent = options.title || (isConfirm ? 'Please confirm' : 'DOCFLOW notice');
+      messageEl.textContent = String(message == null ? '' : message);
+      cancelBtn.classList.toggle('hidden', !isConfirm);
+      cancelBtn.textContent = options.cancelLabel || 'Cancel';
+      confirmBtn.textContent = options.confirmLabel || (isConfirm ? 'Continue' : 'OK');
+      confirmBtn.className = 'btn ' + (options.danger ? 'btn-danger' : 'btn-primary');
+      overlay.classList.remove('hidden');
+      return new Promise(resolve => {
+        docflowDialogResolver = resolve;
+        confirmBtn.onclick = () => closeDocflowDialog(true);
+        cancelBtn.onclick = () => closeDocflowDialog(false);
+        overlay.onclick = event => { if (event.target === overlay) closeDocflowDialog(false); };
+        confirmBtn.focus();
+      });
+    }
+    function showDocflowAlert(message, title = 'DOCFLOW notice') {
+      return showDocflowDialog(message, { title, confirm: false, confirmLabel: 'OK' });
+    }
+    function showDocflowConfirm(message, title = 'Confirm action', options = {}) {
+      return showDocflowDialog(message, { ...options, title, confirm: true });
+    }
+
     async function apiCall(action, payload = {}) {
       if (!SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY.includes('PASTE_YOUR_')) {
         throw new Error('Configure the Supabase publishable key in index.html before using DOCFLOW.');
@@ -312,7 +379,11 @@
       try { result = await response.json(); }
       catch (ignored) { throw new Error('DOCFLOW returned an unreadable response. Check that the Edge Function is deployed.'); }
       if (!response.ok || !result || result.ok !== true) {
-        throw new Error(result && result.message ? result.message : 'The DOCFLOW server returned an unexpected response.');
+        const serverMessage = result && result.message ? result.message : 'The DOCFLOW server returned an unexpected response.';
+        if (action === 'claimDocumentJob' && payload.claimAsOwner === true && /only a friend added by the document owner can accept this job/i.test(serverMessage)) {
+          throw new Error('The deployed DOCFLOW backend still blocks the document sender. The webpage is sending the owner-claim request, but docflow-api must be updated to allow the authenticated document owner to accept their own approved job.');
+        }
+        throw new Error(serverMessage);
       }
       return result.data;
     }
@@ -1328,7 +1399,7 @@
         catch (error) {
           const retryButton=document.getElementById('excelLoadMoreBtn');
           if(retryButton){retryButton.disabled=false;retryButton.textContent='Retry loading worksheet';}
-          alert(error.message || 'Could not load the remaining worksheet.');
+          await showDocflowAlert(error.message || 'Could not load the remaining worksheet.', 'Preview error');
         }
         return;
       }
@@ -1442,7 +1513,7 @@
     async function addFriendFromInput(button) {
       const input=document.getElementById('friendEmailInput');
       const email=(input?.value||'').trim();
-      if(!email) { alert('Enter your friend’s registered DOCFLOW email.'); return; }
+      if(!email) { await showDocflowAlert('Enter your friend’s registered DOCFLOW email.', 'Add a friend'); return; }
       if(button) button.disabled=true;
       try {
         const result=await apiCall('addFriend',{token:sessionToken,email});
@@ -1450,23 +1521,23 @@
         if(!dashboardData.friends.some(item=>item.friend_id===friend.friend_id)) dashboardData.friends.push(friend);
         if(input) input.value='';
         updateDashboardDisplay(true);
-      } catch(err) { alert(err.message); }
+      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
       finally { if(button) button.disabled=false; }
     }
     async function removeFriend(friendId, button) {
-      if(!window.confirm('Remove this friend? They will no longer see your available jobs.')) return;
+      if(!await showDocflowConfirm('Remove this friend? They will no longer see your available jobs.', 'Remove friend', {confirmLabel:'Remove', danger:true})) return;
       if(button) button.disabled=true;
       try {
         await apiCall('removeFriend',{token:sessionToken,friendId});
         dashboardData.friends=dashboardData.friends.filter(item=>item.friend_id!==friendId);
         updateDashboardDisplay(true);
-      } catch(err) { alert(err.message); }
+      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
       finally { if(button) button.disabled=false; }
     }
     async function claimJobAndDownload(id) {
       const doc=dashboardData.collaborating.find(item=>String(item.id)===String(id));
       if(!doc) throw new Error('This job is not available. Refresh and try again.');
-      const yes=window.confirm('Do you want to accept this job? Once accepted, you will be the only collaborator allowed to download the file.');
+      const yes=await showDocflowConfirm('Do you want to accept this job? Once accepted, you will be the only collaborator allowed to download the file.', 'Accept job', {confirmLabel:'Accept job'});
       if(!yes) return;
       const result=await apiCall('claimDocumentJob',{token:sessionToken,documentId:id});
       doc.job_status='claimed';
@@ -1482,8 +1553,9 @@
       if(!doc) throw new Error('This submitted document is not available. Refresh and try again.');
       if(doc.status!=='approved') throw new Error('You can only accept your own job after the document is approved.');
       if(doc.job_claimed_by || doc.job_status==='claimed' || doc.job_status==='finished') throw new Error('This job has already been accepted or finished. Refresh the dashboard.');
-      if(!window.confirm('Accept this job yourself? Once accepted, it will no longer appear in your friends’/collaborators’ My jobs list. You can mark it Finished when your work is complete.')) return;
-      const result=await apiCall('claimDocumentJob',{token:sessionToken,documentId:id});
+      if(!await showDocflowConfirm('Accept this job yourself? Once accepted, it will no longer appear in your friends’/collaborators’ My jobs list. You can mark it Finished when your work is complete.', 'Take your own job', {confirmLabel:'Accept my job'})) return;
+      // The backend must verify the authenticated user is the document owner before allowing this owner claim.
+      const result=await apiCall('claimDocumentJob',{token:sessionToken,documentId:id,claimAsOwner:true});
       doc.job_status='claimed';
       doc.job_claimed_by=currentUser.id;
       doc.job_claimed_at=result.claimedAt||new Date().toISOString();
@@ -1499,7 +1571,7 @@
       const isMine=doc.job_claimed_by===currentUser?.id ||
         String(doc.job_claimed_by_email||'').trim().toLowerCase()===String(currentUser?.email||'').trim().toLowerCase();
       if(!isMine || doc.job_status!=='claimed') throw new Error('You must accept this job yourself before marking it Finished.');
-      if(!window.confirm('Mark your own job as FINISHED? It will remain hidden from your friends/collaborators.')) return;
+      if(!await showDocflowConfirm('Mark your own job as FINISHED? It will remain hidden from your friends/collaborators.', 'Finish your job', {confirmLabel:'Mark finished'})) return;
       const result=await apiCall('finishDocumentJob',{token:sessionToken,documentId:id});
       doc.job_status='finished';
       doc.job_finished_at=result.finishedAt||new Date().toISOString();
@@ -1510,7 +1582,7 @@
     async function finishCollaboratorJob(id) {
       const doc=dashboardData.collaborating.find(item=>String(item.id)===String(id));
       if(!doc) throw new Error('This job is not available. Refresh and try again.');
-      if(!window.confirm('Mark this job as FINISHED? Other friends will still not be able to download it.')) return;
+      if(!await showDocflowConfirm('Mark this job as FINISHED? Other friends will still not be able to download it.', 'Finish job', {confirmLabel:'Mark finished'})) return;
       const result=await apiCall('finishDocumentJob',{token:sessionToken,documentId:id});
       doc.job_status='finished';
       doc.job_finished_at=result.finishedAt||new Date().toISOString();
@@ -1522,7 +1594,7 @@
       const field=document.getElementById('comment-'+id);
       const comment=field?field.value.trim():'';
       const prompt=decision==='approved'?'Approve this document?':'Reject this document?';
-      if(!window.confirm(prompt)) return;
+      if(!await showDocflowConfirm(prompt, decision==='approved'?'Approve document':'Reject document', {confirmLabel:decision==='approved'?'Approve':'Reject', danger:decision!=='approved'})) return;
       dashboardMutationDepth++;
       try {
         await apiCall('reviewDocument',{token:sessionToken,documentId:id,decision,comment});
@@ -1534,7 +1606,7 @@
           doc.updated_at=doc.reviewed_at;
         }
         updateDashboardDisplay(true);
-      } catch(err) { alert(err.message); }
+      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
       finally {
         dashboardMutationDepth=Math.max(0,dashboardMutationDepth-1);
         void refreshDashboard({silent:true});
@@ -1545,7 +1617,7 @@
       const button = document.getElementById('previewDownloadBtn');
       button.disabled = true;
       try { await openDocument(activePreviewId, true); }
-      catch (error) { alert(error.message); }
+      catch (error) { await showDocflowAlert(error.message, 'Download error'); }
       finally { button.disabled = false; }
     });
     document.getElementById('previewTabs').addEventListener('click', event=>{
@@ -1560,6 +1632,7 @@
       if (event.target.id === 'previewOverlay') closePreview();
     });
     document.addEventListener('keydown', event=>{
+      if (event.key === 'Escape' && !document.getElementById('docflowDialogOverlay').classList.contains('hidden')) closeDocflowDialog(false);
       if (event.key === 'Escape' && !document.getElementById('previewOverlay').classList.contains('hidden')) closePreview();
       if (event.key === 'Escape' && !document.getElementById('passwordOverlay').classList.contains('hidden')) closePasswordChange();
     });
@@ -1579,7 +1652,7 @@
         if(action==='finish-own-job') await finishOwnJob(id);
         if(action==='download-job') await openDocument(id,true);
         if(action==='finish-job') await finishCollaboratorJob(id);
-      } catch(err) { alert(err.message); }
+      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
       finally { btn.disabled=false; }
     });
     document.getElementById('otpCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
