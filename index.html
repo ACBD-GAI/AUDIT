@@ -44,6 +44,7 @@
 
     .auth-links{display:flex;justify-content:flex-end;margin-top:12px}.text-link{border:0;background:transparent;color:var(--teal);font-size:12px;font-weight:750;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.password-overlay{position:fixed;inset:0;z-index:1100;background:rgba(11,23,34,.68);display:flex;align-items:center;justify-content:center;padding:18px}.password-overlay.hidden{display:none!important}.password-dialog{width:min(460px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);overflow:hidden}.password-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line)}.password-dialog-head h2{font-size:19px;margin:6px 0}.password-dialog-body{padding:22px}
     .excel-preview-table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:0;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{box-sizing:border-box;border-right:1px solid #d9e0e5;border-bottom:1px solid #d9e0e5;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;overflow-wrap:normal;vertical-align:middle;text-align:left}.excel-preview-table td.excel-narrow-cell{padding-left:0;padding-right:0}.excel-preview-table thead th{min-width:0;width:auto;padding:3px 2px}.excel-preview-table .excel-rownum{min-width:42px;width:42px;padding:2px 4px}.excel-preview-table tbody td{background:#fff}.excel-preview-table td.excel-spacer-cell{padding:0;overflow:hidden}
+    .excel-preview-table th.excel-colhead{position:relative;user-select:none}.excel-col-resizer{position:absolute;right:-2px;top:0;width:9px;height:100%;cursor:col-resize;z-index:9;touch-action:none}.excel-col-resizer:hover,.excel-col-resizer.dragging{background:#0b8f80aa}.excel-preview-table th.excel-colhead{padding-right:8px}.excel-preview-note{display:flex;align-items:center;justify-content:space-between;gap:12px}.excel-load-more{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
     @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.dashboardhead{align-items:flex-start}.authwrap{min-height:calc(100vh - 100px)}}
     @media(max-width:560px){.shell{padding:0 15px}.topbar{height:62px}.main{padding:25px 0 42px}.authcard{padding:25px 20px;border-radius:16px}.dashboardhead{display:block}.userchip{margin-top:15px;max-width:100%;width:max-content}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat small{font-size:9px}.stat strong{font-size:21px}.panel{padding:16px}.tab{padding-left:8px;padding-right:8px;font-size:11px}.topright .onlinewrap{display:none}.h1{font-size:28px}}
   </style>
@@ -208,6 +209,7 @@
     let activeWorkbook = null;
     let activePreviewScale = 1;
     let activePreviewSheetIndex = 0;
+    let activePreviewRowsLimit = 150;
     let previewRequestNumber = 0;
 
     async function apiCall(action, payload = {}) {
@@ -630,7 +632,7 @@
           if (!response.ok) throw new Error('Could not retrieve the workbook for preview (HTTP ' + response.status + ').');
           const arrayBuffer = await response.arrayBuffer();
           if (requestNumber !== previewRequestNumber) return;
-          const workbook = window.XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellStyles: true, cellHTML: false, bookVBA: false, bookFiles: false });
+          const workbook = window.XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellStyles: false, cellHTML: false, bookVBA: false, bookFiles: false });
           if (!workbook.SheetNames || !workbook.SheetNames.length) throw new Error('This workbook does not contain a readable worksheet.');
           renderWorkbookPreview(workbook);
           return;
@@ -679,6 +681,7 @@
       activeWorkbook = workbook;
       activePreviewScale = 1;
       activePreviewSheetIndex = 0;
+      activePreviewRowsLimit = 250;
       const tabs = document.getElementById('previewTabs');
       const tools = document.getElementById('previewSpreadsheetTools');
       const sheetMeta = workbook.Workbook && Array.isArray(workbook.Workbook.Sheets) ? workbook.Workbook.Sheets : [];
@@ -914,7 +917,7 @@
       const colMeta = sheet['!cols'] || [];
       const visibleRows = [];
       const visibleCols = [];
-      const maxRows = 6000;
+      const maxRows = activePreviewRowsLimit;
       const maxCols = 22;
       for (let c = range.s.c; c <= range.e.c && visibleCols.length < maxCols; c++) {
         const info = colMeta[c];
@@ -960,9 +963,9 @@
       let html = '<div class="excel-preview-viewport"><div id="excelPreviewZoom" class="excel-preview-zoom" style="zoom:'+activePreviewScale+'"><div class="excel-page-canvas">';
       html += '<div class="excel-page-caption">Worksheet view: A:V · '+escapeHtml(window.XLSX.utils.encode_range(range))+' · '+escapeHtml(pageInfo.name)+' '+escapeHtml(pageInfo.orientation)+' · '+pageInfo.scale+'% print scale'+(selected.isPrintArea?' · Saved print area: '+escapeHtml(window.XLSX.utils.encode_range(selected.range)):'')+'</div>';
       html += '<table class="excel-preview-table"><colgroup><col style="width:42px">';
-      visibleCols.forEach(col => { html += '<col style="width:'+col.width+'px">'; });
+      visibleCols.forEach(col => { html += '<col data-preview-col="'+col.index+'" style="width:'+col.width+'px">'; });
       html += '</colgroup><thead><tr><th class="excel-rownum"></th>';
-      visibleCols.forEach(col => { html += '<th class="excel-colhead">'+window.XLSX.utils.encode_col(col.index)+'</th>'; });
+      visibleCols.forEach(col => { html += '<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag right edge to resize this column">'+window.XLSX.utils.encode_col(col.index)+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+window.XLSX.utils.encode_col(col.index)+'"></span></th>'; });
       html += '</tr></thead><tbody>';
       const colPosition = new Map(visibleCols.map((col,index)=>[col.index,index]));
       const rowPosition = new Map(visibleRows.map((row,index)=>[row.index,index]));
@@ -1009,10 +1012,56 @@
       if (totalRows > maxRows || totalCols > maxCols) {
         const note = document.createElement('div');
         note.className = 'excel-preview-note';
-        note.textContent = 'Preview limit reached for this very large worksheet range. The original workbook remains available for full inspection.';
+        const message = document.createElement('span');
+        message.textContent = 'Fast preview: showing ' + visibleRows.length.toLocaleString() + ' rows. Drag any column header’s right edge to resize it; load more rows when needed.';
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'excel-load-more';
+        more.textContent = 'Load next 250 rows';
+        more.addEventListener('click', () => {
+          activePreviewRowsLimit += 250;
+          renderWorkbookSheet(sheetIndex);
+        });
+        note.append(message, more);
         body.insertBefore(note, body.firstChild);
       }
+      attachExcelColumnResizers();
     }
+    function attachExcelColumnResizers() {
+      const table = document.querySelector('.excel-preview-table');
+      if (!table) return;
+      const viewport = table.closest('.excel-preview-viewport');
+      const colByIndex = new Map(Array.from(table.querySelectorAll('col[data-preview-col]')).map(col => [Number(col.dataset.previewCol), col]));
+      table.querySelectorAll('[data-resize-col]').forEach(handle => {
+        handle.addEventListener('pointerdown', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const index = Number(handle.dataset.resizeCol);
+          const col = colByIndex.get(index);
+          const head = handle.closest('th');
+          if (!col || !head) return;
+          const startX = event.clientX;
+          const startWidth = head.getBoundingClientRect().width;
+          handle.classList.add('dragging');
+          handle.setPointerCapture?.(event.pointerId);
+          const move = moveEvent => {
+            const width = Math.max(4, Math.min(700, startWidth + moveEvent.clientX - startX));
+            col.style.width = width + 'px';
+          };
+          const finish = () => {
+            handle.classList.remove('dragging');
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', finish);
+            handle.removeEventListener('pointercancel', finish);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', finish, { once:true });
+          handle.addEventListener('pointercancel', finish, { once:true });
+        });
+      });
+      if (viewport) viewport.style.cursor = '';
+    }
+
     async function reviewAction(id, decision) {
       const field=document.getElementById('comment-'+id);
       const comment=field?field.value.trim():'';
