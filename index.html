@@ -234,7 +234,12 @@
     let activePreviewSheetIndex = 0;
     let activePreviewRenderState = null;
     let activePreviewIsSender = false;
+    let activePreviewCanDownload = false;
     let previewRequestNumber = 0;
+    let dashboardSyncTimer = null;
+    let dashboardSyncBusy = false;
+    let dashboardMutationDepth = 0;
+    let dashboardSnapshotKey = '';
 
     async function apiCall(action, payload = {}) {
       if (!SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY.includes('PASTE_YOUR_')) {
@@ -480,39 +485,80 @@
       }
     }
 
+    function dashboardKey(data) {
+      const summarize = docs => (docs || []).map(d => [
+        d.id, d.status, d.reviewer_comment || '', d.updated_at || '', d.reviewed_at || '', d.created_at || ''
+      ].join('~')).join('|');
+      return summarize(data.submitted) + '||' + summarize(data.assigned);
+    }
+    function updateDashboardDisplay(forceRender=false) {
+      document.getElementById('statSubmitted').textContent=dashboardData.submitted.length;
+      document.getElementById('statPending').textContent=dashboardData.submitted.filter(d=>d.status==='pending'||d.status==='uploading').length;
+      document.getElementById('statAssigned').textContent=dashboardData.assigned.filter(d=>d.status==='pending').length;
+      const nextKey=dashboardKey(dashboardData);
+      if(forceRender || nextKey!==dashboardSnapshotKey){
+        dashboardSnapshotKey=nextKey;
+        renderDocuments();
+      }
+    }
+    function applyDashboardData(data, forceRender=false) {
+      currentUser=data.user || currentUser;
+      dashboardData={submitted:data.submitted||[],assigned:data.assigned||[]};
+      document.getElementById('userName').textContent=currentUser.fullName;
+      document.getElementById('userEmail').textContent=currentUser.email;
+      document.getElementById('userAvatar').textContent=(currentUser.fullName||'U').trim().charAt(0).toUpperCase();
+      updateDashboardDisplay(forceRender);
+    }
     async function loadDashboard() {
       const data=await apiCall('getDashboard',{token:sessionToken});
-      currentUser=data.user;
-      dashboardData={submitted:data.submitted||[],assigned:data.assigned||[]};
+      applyDashboardData(data,true);
       document.getElementById('startupView').classList.add('hidden');
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.remove('hidden');
       document.getElementById('changePasswordBtn').classList.remove('hidden');
-      document.getElementById('userName').textContent=currentUser.fullName;
-      document.getElementById('userEmail').textContent=currentUser.email;
-      document.getElementById('userAvatar').textContent=(currentUser.fullName||'U').trim().charAt(0).toUpperCase();
-      document.getElementById('statSubmitted').textContent=dashboardData.submitted.length;
-      document.getElementById('statPending').textContent=dashboardData.submitted.filter(d=>d.status==='pending'||d.status==='uploading').length;
-      document.getElementById('statAssigned').textContent=dashboardData.assigned.filter(d=>d.status==='pending').length;
-      renderDocuments();
+      startDashboardSync();
     }
     function isInvalidSessionError(error) {
       const message = String(error && error.message ? error.message : error || '');
       return /session has expired|invalid session|session.*revoked|account is inactive|account.*disabled|not authenticated/i.test(message);
     }
-    async function refreshDashboard() {
-      try { await loadDashboard(); }
-      catch(err) {
+    async function refreshDashboard(options={}) {
+      const silent=options.silent!==false;
+      if(!sessionToken || dashboardSyncBusy || dashboardMutationDepth>0) return;
+      dashboardSyncBusy=true;
+      try {
+        const data=await apiCall('getDashboard',{token:sessionToken});
+        applyDashboardData(data,false);
+      } catch(err) {
         if (isInvalidSessionError(err)) {
+          stopDashboardSync();
           localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; showAuth();
           showNotice('authNotice','Your session has expired. Please sign in again.');
-        } else {
-          const target = document.getElementById('uploadNotice');
-          if (target) showNotice('uploadNotice','Your action was saved, but the dashboard could not refresh: '+err.message,'error');
+        } else if(!silent) {
+          const target=document.getElementById('uploadNotice');
+          if(target) showNotice('uploadNotice','Your action was saved, but the dashboard could not refresh: '+err.message,'error');
         }
+      } finally {
+        dashboardSyncBusy=false;
       }
     }
+    function startDashboardSync() {
+      if(dashboardSyncTimer) return;
+      dashboardSyncTimer=window.setInterval(()=>{
+        if(sessionToken && document.visibilityState==='visible') void refreshDashboard({silent:true});
+      },3000);
+    }
+    function stopDashboardSync() {
+      if(dashboardSyncTimer){window.clearInterval(dashboardSyncTimer);dashboardSyncTimer=null;}
+      dashboardSyncBusy=false;
+    }
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible' && sessionToken) void refreshDashboard({silent:true});
+    });
+    window.addEventListener('focus',()=>{
+      if(sessionToken) void refreshDashboard({silent:true});
+    });
     function showAuth() {
       document.getElementById('startupView').classList.add('hidden');
       document.getElementById('appView').classList.add('hidden');
@@ -529,6 +575,7 @@
       document.getElementById('startupView').classList.remove('hidden');
     }
     function discardSavedSessionAndShowAuth() {
+      stopDashboardSync();
       localStorage.removeItem('docflow_session');
       sessionToken=''; currentUser=null;
       showAuth();
@@ -551,6 +598,7 @@
       }
     }
     async function signOut() {
+      stopDashboardSync();
       try { if(sessionToken) await apiCall('signOut',{token:sessionToken}); } catch(ignored) {}
       localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; dashboardData={submitted:[],assigned:[]};
       document.getElementById('password').value='';
@@ -585,17 +633,25 @@
       list.innerHTML=docs.map(doc=>activeTab==='submitted'?submissionCard(doc):reviewCard(doc)).join('');
     }
     function submissionCard(d) {
-      const canPreview = d.status !== 'uploading';
-      const senderApprovedMessage = d.status === 'approved'
-        ? '<div class="sender-preview-notice">Downloading is disabled for the sender. You can preview your submitted document only.</div>'
-        : '';
-      const previewAction = canPreview
+      const canPreview=d.status!=='uploading';
+      const canDownload=d.status==='approved';
+      const statusMessage=d.status==='approved'
+        ? '<div class="sender-preview-notice">Approved. You can preview or download your document.</div>'
+        : d.status==='rejected'
+          ? '<div class="sender-preview-notice">This document was rejected. Download is unavailable.</div>'
+          : d.status==='uploading'
+            ? '<div class="sender-preview-notice">Uploading… preview and download will be available when the upload finishes and the document is approved.</div>'
+            : '<div class="sender-preview-notice">Downloading is disabled until this document is approved. You can preview your submitted document now.</div>';
+      const previewAction=canPreview
         ? '<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview submitted document</button>'
         : '<span class="mutedsmall">Preview will be available after the upload finishes.</span>';
-      return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name)+' · '+escapeHtml(d.reviewer_email)+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
+      const downloadAction=canDownload
+        ? '<button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>'
+        : '';
+      return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name||d.reviewer_email||'Assigned reviewer')+' · '+escapeHtml(d.reviewer_email||'')+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
         (d.uploader_note?'<div class="docnote">Your note: '+escapeHtml(d.uploader_note)+'</div>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Reviewer comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        senderApprovedMessage+'<div class="docactions">'+previewAction+'</div></article>';
+        statusMessage+'<div class="docactions">'+previewAction+downloadAction+'</div></article>';
     }
     function reviewCard(d) {
       const actionable=d.status==='pending';
@@ -617,32 +673,54 @@
       if(file.size<1 || file.size>MAX_FILE_BYTES) return showNotice('uploadNotice','The file must be between 1 byte and 50 MB.');
       const reviewerEmail=document.getElementById('reviewerEmail').value.trim();
       if(!reviewerEmail) return showNotice('uploadNotice','Enter your reviewer’s registered email.');
+      const noteText=document.getElementById('uploaderNote').value;
       const btn=document.getElementById('uploadBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Preparing secure upload...';
       const progress=document.getElementById('uploadProgress'); const bar=document.getElementById('uploadProgressBar'); progress.classList.remove('hidden'); bar.style.width='8%';
-      let docId=null;
+      let docId=null, optimisticDoc=null, uploadCompleted=false;
+      dashboardMutationDepth++;
       try {
-        const created=await apiCall('createUpload',{token:sessionToken,fileName:file.name,mimeType:file.type||'application/octet-stream',sizeBytes:file.size,reviewerEmail,note:document.getElementById('uploaderNote').value});
-        docId=created.documentId; bar.style.width='25%'; btn.innerHTML='<span class="spinner"></span> Uploading file...';
+        const created=await apiCall('createUpload',{token:sessionToken,fileName:file.name,mimeType:file.type||'application/octet-stream',sizeBytes:file.size,reviewerEmail,note:noteText});
+        docId=created.documentId;
+        optimisticDoc={
+          id:docId,file_name:file.name,mime_type:file.type||'application/octet-stream',file_size_bytes:file.size,
+          status:'uploading',created_at:new Date().toISOString(),uploader_note:noteText,
+          reviewer_email:reviewerEmail,reviewer_name:reviewerEmail,reviewer_comment:null
+        };
+        dashboardData.submitted.unshift(optimisticDoc);
+        updateDashboardDisplay(true);
+        bar.style.width='25%'; btn.innerHTML='<span class="spinner"></span> Uploading file...';
         const { error: uploadError } = await getBrowserSupabase().storage
           .from(DOCFLOW_BUCKET)
           .uploadToSignedUrl(created.storagePath, created.uploadToken, file, {
             contentType: file.type || 'application/octet-stream'
           });
         if(uploadError) throw new Error('Supabase file upload failed: ' + uploadError.message);
-        bar.style.width='85%'; btn.innerHTML='<span class="spinner"></span> Submitting for review...';
+        bar.style.width='85%'; btn.innerHTML='<span class="spinner"></span> Sending for review...';
         await apiCall('completeUpload',{token:sessionToken,documentId:docId});
-        bar.style.width='100%'; document.getElementById('uploadForm').reset(); document.getElementById('filePicked').textContent='No file selected';
-        showNotice('uploadNotice','Document submitted successfully. Your reviewer can now see it.','success');
-        await refreshDashboard();
+        optimisticDoc.status='pending';
+        optimisticDoc.updated_at=new Date().toISOString();
+        uploadCompleted=true;
+        updateDashboardDisplay(true);
+        document.getElementById('uploadForm').reset(); document.getElementById('filePicked').textContent='No file selected';
+        showNotice('uploadNotice','Document sent successfully. It is now available in the reviewer’s workspace.','success');
       } catch(err) {
         if(docId) { try { await apiCall('discardUpload',{token:sessionToken,documentId:docId}); } catch(ignored) {} }
+        if(optimisticDoc) dashboardData.submitted=dashboardData.submitted.filter(d=>String(d.id)!==String(docId));
+        updateDashboardDisplay(true);
         showNotice('uploadNotice',err.message);
       } finally {
+        dashboardMutationDepth=Math.max(0,dashboardMutationDepth-1);
         btn.disabled=false; btn.textContent='Submit for review';
-        setTimeout(()=>{progress.classList.add('hidden');bar.style.width='0'},1200);
+        setTimeout(()=>{progress.classList.add('hidden');bar.style.width='0'},900);
+        if(uploadCompleted) void refreshDashboard({silent:true});
       }
     }
     async function openDocument(id, download) {
+      const doc=findDocument(id);
+      const isSender=dashboardData.submitted.some(item=>String(item.id)===String(id));
+      if(download && isSender && (!doc || doc.status!=='approved')) {
+        throw new Error(doc && doc.status==='rejected' ? 'This document was rejected and cannot be downloaded.' : 'Download becomes available after the document is approved.');
+      }
       const tab = window.open('about:blank', '_blank');
       try {
         const result = await apiCall('getDocumentUrl', { token: sessionToken, documentId: id, download: !!download });
@@ -667,6 +745,7 @@
       activeWorkbook = null;
       activePreviewRenderState = null;
       activePreviewIsSender = false;
+      activePreviewCanDownload = false;
       activePreviewScale = 1;
       document.getElementById('previewSpreadsheetTools').classList.add('hidden');
       document.getElementById('previewOverlay').classList.add('hidden');
@@ -684,6 +763,7 @@
       activeWorkbook = null;
       activePreviewRenderState = null;
       activePreviewIsSender = dashboardData.submitted.some(item => String(item.id) === String(id));
+      activePreviewCanDownload = !activePreviewIsSender || doc.status === 'approved';
       const requestNumber = ++previewRequestNumber;
       const overlay = document.getElementById('previewOverlay');
       const body = document.getElementById('previewBody');
@@ -693,10 +773,14 @@
       document.getElementById('previewMeta').textContent = (Number(doc.file_size_bytes || 0) / 1048576).toFixed(2) + ' MB · ' + (doc.mime_type || fileExt(doc.file_name) + ' file');
       document.getElementById('previewHint').textContent = 'Preparing secure preview…';
       const downloadButton = document.getElementById('previewDownloadBtn');
-      downloadButton.classList.toggle('hidden', activePreviewIsSender);
-      downloadButton.disabled = activePreviewIsSender;
+      downloadButton.classList.toggle('hidden', !activePreviewCanDownload);
+      downloadButton.disabled = !activePreviewCanDownload;
       document.querySelector('.preview-footer').textContent = activePreviewIsSender
-        ? 'Downloading is disabled for the sender. You can preview your submitted document only.'
+        ? (doc.status === 'approved'
+            ? 'This document is approved. You can preview or download the original file.'
+            : doc.status === 'rejected'
+              ? 'This document was rejected. You can preview it, but downloading is unavailable.'
+              : 'You can preview this submitted document. Download becomes available after approval.')
         : 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
       tabs.innerHTML = '';
       tabs.classList.add('hidden');
@@ -1111,13 +1195,25 @@
       const comment=field?field.value.trim():'';
       const prompt=decision==='approved'?'Approve this document?':'Reject this document?';
       if(!window.confirm(prompt)) return;
+      dashboardMutationDepth++;
       try {
         await apiCall('reviewDocument',{token:sessionToken,documentId:id,decision,comment});
-        await refreshDashboard();
+        const doc=dashboardData.assigned.find(item=>String(item.id)===String(id));
+        if(doc){
+          doc.status=decision;
+          doc.reviewer_comment=comment;
+          doc.reviewed_at=new Date().toISOString();
+          doc.updated_at=doc.reviewed_at;
+        }
+        updateDashboardDisplay(true);
       } catch(err) { alert(err.message); }
+      finally {
+        dashboardMutationDepth=Math.max(0,dashboardMutationDepth-1);
+        void refreshDashboard({silent:true});
+      }
     }
     document.getElementById('previewDownloadBtn').addEventListener('click', async()=>{
-      if (!activePreviewId || activePreviewIsSender) return;
+      if (!activePreviewId || !activePreviewCanDownload) return;
       const button = document.getElementById('previewDownloadBtn');
       button.disabled = true;
       try { await openDocument(activePreviewId, true); }
