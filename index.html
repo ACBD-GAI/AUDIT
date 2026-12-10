@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <title>FileFlow — Document Review</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--ink:#182230;--muted:#667085;--line:#e7eaf0;--bg:#f6f7fb;--card:#fff;--navy:#172b4d;--blue:#315efb;--blue2:#eaf0ff;--green:#168653;--greenbg:#e9f7ef;--red:#c03948;--redbg:#fff0f1;--amber:#9a6700;--amberbg:#fff7df;--shadow:0 12px 32px rgba(20,35,65,.07);}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+    .hidden{display:none!important}.shell{min-height:100vh}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1180px)/2));gap:18px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.5px;font-size:19px}.brandmark{width:36px;height:36px;border-radius:11px;background:var(--navy);display:grid;place-items:center;color:#fff}.brandmark svg{width:20px;height:20px}.topright{display:flex;align-items:center;gap:14px}.userpill{font-size:13px;color:#455468;background:#f2f4f7;border:1px solid var(--line);padding:8px 12px;border-radius:999px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .container{max-width:1180px;margin:0 auto;padding:34px 24px 64px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px}.eyebrow{font-size:11px;letter-spacing:1.35px;text-transform:uppercase;font-weight:800;color:#78869a}.welcome h1{font-size:30px;letter-spacing:-1px;margin:5px 0 4px}.sub{color:var(--muted);margin:0}.grid-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:0 3px 12px rgba(20,35,65,.025)}.statlabel{font-size:12px;color:var(--muted);font-weight:650}.statnum{font-weight:800;font-size:27px;letter-spacing:-.7px;margin-top:4px}.statfoot{font-size:11px;color:#8994a5;margin-top:1px}
+    .tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:19px}.tab{border:0;background:transparent;color:#697586;padding:12px 16px;font-weight:700;border-bottom:2px solid transparent;margin-bottom:-1px}.tab.active{color:var(--blue);border-color:var(--blue)}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.panelhead{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.panelhead h2{margin:0;font-size:17px;letter-spacing:-.3px}.panelhead p{margin:3px 0 0;color:var(--muted);font-size:13px}.panelbody{padding:22px}.upload-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}.field label{font-weight:700;font-size:13px}.field small{color:var(--muted);font-size:12px}.input,.textarea{width:100%;border:1px solid #d9dee8;border-radius:10px;background:#fff;padding:11px 12px;outline:none;color:var(--ink);transition:.15s}.input:focus,.textarea:focus{border-color:#8ca5ff;box-shadow:0 0 0 3px #315efb18}.textarea{min-height:92px;resize:vertical}.dropzone{border:1.5px dashed #bdc7d8;background:#fafbfe;border-radius:14px;padding:23px;text-align:center;transition:.15s}.dropzone.drag{border-color:var(--blue);background:var(--blue2)}.dropzone svg{width:30px;height:30px;color:#526b9b}.dropzone strong{display:block;margin:8px 0 2px}.dropzone p{color:var(--muted);font-size:12px;margin:0 0 13px}.filechosen{font-size:12px;color:#30456a;background:#edf2ff;border-radius:8px;padding:8px;margin-top:10px;word-break:break-word}.hintbox{background:#f7f9fc;border:1px solid var(--line);border-radius:13px;padding:16px;height:fit-content}.hintbox h3{font-size:13px;margin:0 0 9px}.hintbox p{font-size:12px;color:var(--muted);margin:0 0 10px}.hintrow{display:flex;gap:9px;margin:11px 0;font-size:12px;color:#4f5e72}.hinticon{width:23px;height:23px;flex:0 0 23px;border-radius:7px;background:#eaf0ff;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:11px}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}.btn.primary{background:var(--blue);color:#fff}.btn.primary:hover{background:#244de0}.btn.secondary{background:#f1f3f7;color:#344054;border:1px solid #e3e7ee}.btn.ghost{background:transparent;color:#475467;border:1px solid var(--line)}.btn.success{background:var(--greenbg);color:var(--green)}.btn.danger{background:var(--redbg);color:var(--red)}.btn.small{padding:7px 10px;font-size:12px;border-radius:8px}.btn.full{width:100%}
+    .listwrap{display:flex;flex-direction:column}.record{padding:17px 21px;border-bottom:1px solid #edf0f4;display:flex;align-items:center;justify-content:space-between;gap:18px}.record:last-child{border-bottom:0}.recordmain{display:flex;align-items:center;gap:13px;min-width:0}.fileicon{width:43px;height:43px;border-radius:12px;background:#f0f3fa;color:#42577a;display:grid;place-items:center;flex:0 0 43px}.fileicon svg{width:21px;height:21px}.fileinfo{min-width:0}.filename{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:440px}.filemeta{font-size:12px;color:var(--muted);margin-top:3px}.filemeta span{margin-right:8px}.recordactions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}.status{font-size:11px;font-weight:800;letter-spacing:.3px;border-radius:999px;padding:5px 9px;text-transform:uppercase;white-space:nowrap}.status.pending{background:var(--amberbg);color:var(--amber)}.status.approved{background:var(--greenbg);color:var(--green)}.status.rejected{background:var(--redbg);color:var(--red)}.comment{font-size:12px;color:#536176;margin-top:7px;max-width:560px;white-space:normal}.empty{padding:48px 20px;text-align:center;color:var(--muted)}.emptyicon{height:48px;width:48px;border-radius:15px;background:#f1f4fa;color:#65799e;display:grid;place-items:center;margin:0 auto 12px}.emptyicon svg{width:23px}.empty strong{display:block;color:#344054;margin-bottom:4px}.empty p{margin:0;font-size:13px}
+    .authwrap{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#fff}.authvisual{background:linear-gradient(145deg,#142847,#213f70);color:#fff;padding:9vh 8vw;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}.authvisual:after{content:"";position:absolute;width:520px;height:520px;border:1px solid #ffffff18;border-radius:50%;right:-180px;bottom:-210px;box-shadow:0 0 0 45px #ffffff08,0 0 0 95px #ffffff06}.authvisual h1{font-size:42px;line-height:1.12;letter-spacing:-1.6px;max-width:490px;margin:22px 0 15px}.authvisual p{color:#c7d5e9;max-width:400px}.visualfoot{font-size:12px;color:#9fb2ce}.authside{display:grid;place-items:center;padding:35px}.authcard{width:min(410px,100%)}.authcard h2{font-size:26px;letter-spacing:-.7px;margin:0 0 5px}.authcard>.muted{color:var(--muted);font-size:13px;margin:0 0 26px}.authswitch{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}.linkbtn{border:0;background:transparent;color:var(--blue);font-weight:750;padding:0}.notice{border-radius:10px;padding:11px 13px;font-size:12px;margin:12px 0}.notice.error{background:var(--redbg);color:#a52a38}.notice.info{background:#eef4ff;color:#31518e}.notice.success{background:var(--greenbg);color:#146c45}.footnote{font-size:11px;color:#98a2b3;margin-top:18px;text-align:center}.spinner{width:15px;height:15px;border:2px solid #ffffff70;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .toast{position:fixed;right:22px;bottom:22px;z-index:20;max-width:min(420px,calc(100vw - 44px));background:#182230;color:#fff;padding:13px 16px;border-radius:12px;box-shadow:0 12px 28px #10203b33;font-size:13px}.toast.bad{background:#9e2938}.config{max-width:680px;margin:7vh auto;padding:25px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.config h2{margin-top:0}.config code{background:#f2f4f7;padding:2px 5px;border-radius:5px}
+    @media(max-width:760px){.topbar{padding:0 16px;height:64px}.container{padding:25px 15px 45px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:26px}.grid-stats{gap:8px}.stat{padding:13px}.statnum{font-size:23px}.statfoot{display:none}.upload-grid{grid-template-columns:1fr}.panelhead,.panelbody{padding:16px}.record{align-items:flex-start;padding:15px;flex-direction:column}.recordactions{width:100%;justify-content:flex-start;padding-left:56px}.filename{max-width:calc(100vw - 105px)}.authwrap{grid-template-columns:1fr}.authvisual{display:none}.authside{min-height:100vh;padding:25px}.userpill{max-width:150px}.tabs{overflow:auto}.tab{white-space:nowrap;padding:11px 12px}.panelhead{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div id="configScreen" class="config hidden">
+    <div class="brand"><span class="brandmark"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg></span> FileFlow</div>
+    <h2>Connect your Supabase project</h2>
+    <p>Open <code>index.html</code> and replace <code>PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY</code> in the configuration section with your project's public key.</p>
+    <p>Your project URL is already filled in. Use the public publishable key (or legacy anon key), never the <strong>service_role</strong> key.</p>
+  </div>
+
+  <section id="authScreen" class="authwrap hidden">
+    <div class="authvisual">
+      <div>
+        <div class="brand"><span class="brandmark" style="background:#ffffff1c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg></span> FileFlow</div>
+        <h1>Documents move forward when everyone is on the same page.</h1>
+        <p>One place to submit files, review requests, record decisions, and retrieve approved documents.</p>
+      </div>
+      <div class="visualfoot">Private document review · Powered by your Supabase project</div>
+    </div>
+    <div class="authside"><div class="authcard">
+      <div class="eyebrow">WORKSPACE ACCESS</div><h2 id="authTitle">Welcome back</h2><p class="muted" id="authSubtitle">Sign in to submit or review documents.</p>
+      <form id="authForm">
+        <div class="field"><label for="authEmail">Work email</label><input class="input" id="authEmail" type="email" autocomplete="username" placeholder="name@company.com" required /></div>
+        <div class="field"><label for="authPassword">Password</label><input class="input" id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6" /></div>
+        <div id="authMessage" class="notice hidden"></div>
+        <button class="btn primary full" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <div class="authswitch"><span id="switchText">New to the workspace?</span> <button class="linkbtn" id="authSwitch" type="button">Create an account</button></div>
+      <div class="authswitch"><button class="linkbtn" id="forgotPassword" type="button">Forgot password?</button></div>
+      <div class="footnote">Your account is secured by Supabase Authentication.</div>
+    </div></div>
+  </section>
+
+  <div id="appScreen" class="shell hidden">
+    <header class="topbar">
+      <div class="brand"><span class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg></span> FileFlow</div>
+      <div class="topright"><span id="userEmail" class="userpill"></span><button id="signOutBtn" class="btn secondary small" type="button">Sign out</button></div>
+    </header>
+    <main class="container">
+      <div class="welcome"><div><div class="eyebrow">DOCUMENT WORKSPACE</div><h1>Good to see you.</h1><p class="sub">Submit a document or take action on a file assigned to you.</p></div><button id="refreshBtn" class="btn ghost" type="button">↻ Refresh</button></div>
+      <div class="grid-stats">
+        <div class="stat"><div class="statlabel">My submissions</div><div class="statnum" id="statTotal">—</div><div class="statfoot">Documents uploaded by you</div></div>
+        <div class="stat"><div class="statlabel">Waiting for review</div><div class="statnum" id="statPending">—</div><div class="statfoot">Assigned to your account</div></div>
+        <div class="stat"><div class="statlabel">Approved</div><div class="statnum" id="statApproved">—</div><div class="statfoot">Ready for download</div></div>
+      </div>
+      <nav class="tabs" aria-label="Workspace sections">
+        <button class="tab active" data-tab="upload" type="button">＋ New submission</button>
+        <button class="tab" data-tab="mine" type="button">My submissions</button>
+        <button class="tab" data-tab="review" type="button">For my review</button>
+      </nav>
+      <section id="uploadPanel" class="panel">
+        <div class="panelhead"><div><h2>Submit a document</h2><p>Choose a file and assign a co-worker to review it.</p></div></div>
+        <div class="panelbody"><form id="uploadForm"><div class="upload-grid"><div>
+          <div class="field"><label>Document file</label><div id="dropzone" class="dropzone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><strong>Drop your file here</strong><p>or browse from your device · Maximum size 50 MB</p><button id="browseBtn" class="btn secondary small" type="button">Browse files</button><input id="fileInput" type="file" hidden /></div><div id="fileChosen" class="filechosen hidden"></div></div>
+          <div class="field"><label for="reviewerEmail">Reviewer work email</label><input id="reviewerEmail" class="input" type="email" placeholder="colleague@company.com" required /><small>The reviewer must sign in using this exact email address.</small></div>
+          <div class="field"><label for="uploaderNote">Message to reviewer <span style="font-weight:400;color:#8994a5">(optional)</span></label><textarea id="uploaderNote" class="textarea" placeholder="Add instructions or context for this document..."></textarea></div>
+          <button id="submitBtn" class="btn primary" type="submit">Send for review <span>→</span></button>
+        </div><aside class="hintbox"><h3>What happens next?</h3><p>Your file is stored privately. Only you and the assigned reviewer can access it while it is being reviewed.</p><div class="hintrow"><span class="hinticon">1</span><span><strong>Submit</strong><br/>Your co-worker receives an item in their review list.</span></div><div class="hintrow"><span class="hinticon">2</span><span><strong>Review</strong><br/>They can download the file and add a comment.</span></div><div class="hintrow"><span class="hinticon">3</span><span><strong>Decision</strong><br/>When approved, the download is unlocked for you.</span></div><p style="margin:15px 0 0">Supported file types depend on your device. The current upload limit is 50 MB.</p></aside></div></form></div>
+      </section>
+      <section id="minePanel" class="panel hidden"><div class="panelhead"><div><h2>My submissions</h2><p>Track your documents and download files after approval.</p></div></div><div id="mineList" class="listwrap"></div></section>
+      <section id="reviewPanel" class="panel hidden"><div class="panelhead"><div><h2>Documents assigned to me</h2><p>Review the file, then approve or reject the submission.</p></div></div><div id="reviewList" class="listwrap"></div></section>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+  // ------------------------------------------------------------
+  // SUPABASE CONFIGURATION — replace only the public key below.
+  // Never paste a service_role / secret key into a browser file.
+  // ------------------------------------------------------------
+  const SUPABASE_URL = 'https://zjuivpsvhuzceltszjut.supabase.co';
+  const SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqdWl2cHN2aHV6Y2VsdHN6anV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzMTIxMzgsImV4cCI6MjEwODg4ODEzOH0.GMVnYeLVmzYKcESEgN038npchPb09k-TFxC5tDetbKU';
+  const BUCKET = 'employee-review-files';
+  const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
+  const $ = (id) => document.getElementById(id);
+  let db = null;
+  let currentUser = null;
+  let selectedFile = null;
+  let authMode = 'signin';
+  let records = [];
+  let toastTimer = null;
+
+  const icons = {
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>'
+  };
+
+  function showToast(message, bad = false) {
+    const el = $('toast'); el.textContent = message; el.className = 'toast' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+  }
+  function setNotice(el, message, type='info') { el.textContent = message; el.className = 'notice ' + type; }
+  function clearNotice(el) { el.textContent = ''; el.className = 'notice hidden'; }
+  function escapeHtml(value='') { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function prettySize(bytes=0) { if (bytes < 1024) return bytes + ' B'; if (bytes < 1024*1024) return (bytes/1024).toFixed(1)+' KB'; return (bytes/(1024*1024)).toFixed(1)+' MB'; }
+  function prettyDate(value) { return value ? new Date(value).toLocaleString([], {year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '—'; }
+  function statusPill(status) { return `<span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span>`; }
+  function safeFileName(name) { return name.replace(/[\\/\0]/g, '_').replace(/\s+/g, ' ').trim().slice(0,180) || 'document'; }
+
+  function showAuth() { $('authScreen').classList.remove('hidden'); $('appScreen').classList.add('hidden'); $('configScreen').classList.add('hidden'); }
+  function showApp() { $('authScreen').classList.add('hidden'); $('appScreen').classList.remove('hidden'); $('configScreen').classList.add('hidden'); $('userEmail').textContent = currentUser.email || ''; }
+  function showConfig() { $('configScreen').classList.remove('hidden'); $('authScreen').classList.add('hidden'); $('appScreen').classList.add('hidden'); }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const signup = mode === 'signup';
+    $('authTitle').textContent = signup ? 'Create your account' : 'Welcome back';
+    $('authSubtitle').textContent = signup ? 'Create an account using your work email.' : 'Sign in to submit or review documents.';
+    $('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
+    $('switchText').textContent = signup ? 'Already have an account?' : 'New to the workspace?';
+    $('authSwitch').textContent = signup ? 'Sign in' : 'Create an account';
+    $('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+    clearNotice($('authMessage'));
+  }
+
+  async function handleAuth(event) {
+    event.preventDefault(); clearNotice($('authMessage'));
+    const email = $('authEmail').value.trim().toLowerCase();
+    const password = $('authPassword').value;
+    const btn = $('authSubmit'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Please wait';
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await db.auth.signUp({ email, password });
+        if (error) throw error;
+        if (data.session) {
+          currentUser = data.user; showApp(); await loadRecords();
+        } else {
+          setNotice($('authMessage'), 'Account created. Check your email for the confirmation link, then return here and sign in.', 'success');
+        }
+      } else {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentUser = data.user; showApp(); await loadRecords();
+      }
+    } catch (error) { setNotice($('authMessage'), error.message || 'Unable to continue. Please try again.', 'error'); }
+    finally { btn.disabled = false; btn.textContent = authMode === 'signup' ? 'Create account' : 'Sign in'; }
+  }
+
+  async function loadRecords() {
+    if (!currentUser) return;
+    $('mineList').innerHTML = '<div class="empty">Loading submissions…</div>';
+    $('reviewList').innerHTML = '<div class="empty">Loading assigned documents…</div>';
+    try {
+      const { data, error } = await db.from('employee_file_reviews').select('*').order('created_at', {ascending:false});
+      if (error) throw error;
+      records = data || [];
+      const email = (currentUser.email || '').toLowerCase();
+      const mine = records.filter(r => r.uploaded_by === currentUser.id);
+      const assigned = records.filter(r => (r.reviewer_email || '').trim().toLowerCase() === email && r.uploaded_by !== currentUser.id);
+      $('statTotal').textContent = mine.length;
+      $('statPending').textContent = assigned.filter(r => r.status === 'pending').length;
+      $('statApproved').textContent = mine.filter(r => r.status === 'approved').length;
+      renderMine(mine); renderAssigned(assigned);
+    } catch (error) {
+      const msg = escapeHtml(error.message || 'Could not load records.');
+      $('mineList').innerHTML = `<div class="empty"><strong>Unable to load submissions</strong><p>${msg}</p></div>`;
+      $('reviewList').innerHTML = `<div class="empty"><strong>Unable to load assigned documents</strong><p>${msg}</p></div>`;
+      showToast('Could not refresh records: ' + (error.message || ''), true);
+    }
+  }
+
+  function emptyState(title, message) {
+    return `<div class="empty"><div class="emptyicon">${icons.file}</div><strong>${title}</strong><p>${message}</p></div>`;
+  }
+  function renderMine(items) {
+    if (!items.length) { $('mineList').innerHTML = emptyState('No submissions yet', 'Files you submit for review will appear here.'); return; }
+    $('mineList').innerHTML = items.map(r => {
+      const detail = r.status === 'rejected' && r.reviewer_comment ? `<div class="comment">Reviewer comment: ${escapeHtml(r.reviewer_comment)}</div>` : '';
+      const note = r.uploader_note ? `<div class="comment">Your note: ${escapeHtml(r.uploader_note)}</div>` : '';
+      const download = r.status === 'approved' ? `<button class="btn success small" data-action="download" data-id="${r.id}">${icons.download} Download</button>` : '';
+      return `<article class="record"><div class="recordmain"><div class="fileicon">${icons.file}</div><div class="fileinfo"><div class="filename" title="${escapeHtml(r.file_name)}">${escapeHtml(r.file_name)}</div><div class="filemeta"><span>${prettySize(r.file_size)}</span><span>Reviewer: ${escapeHtml(r.reviewer_email)}</span><span>${prettyDate(r.created_at)}</span></div>${note}${detail}</div></div><div class="recordactions">${statusPill(r.status)}${download}</div></article>`;
+    }).join('');
+  }
+  function renderAssigned(items) {
+    if (!items.length) { $('reviewList').innerHTML = emptyState('Nothing assigned to you', 'When a co-worker assigns you a document, it will appear here.'); return; }
+    $('reviewList').innerHTML = items.map(r => {
+      const note = r.uploader_note ? `<div class="comment">Message from ${escapeHtml(r.uploaded_by_email)}: ${escapeHtml(r.uploader_note)}</div>` : '';
+      const reviewComment = r.reviewer_comment ? `<div class="comment">Your comment: ${escapeHtml(r.reviewer_comment)}</div>` : '';
+      const actions = r.status === 'pending'
+        ? `<button class="btn secondary small" data-action="download" data-id="${r.id}">${icons.download} Get file</button><button class="btn success small" data-action="approve" data-id="${r.id}">Approve</button><button class="btn danger small" data-action="reject" data-id="${r.id}">Reject</button>`
+        : `<button class="btn secondary small" data-action="download" data-id="${r.id}">${icons.download} Get file</button>`;
+      return `<article class="record"><div class="recordmain"><div class="fileicon">${icons.file}</div><div class="fileinfo"><div class="filename" title="${escapeHtml(r.file_name)}">${escapeHtml(r.file_name)}</div><div class="filemeta"><span>From: ${escapeHtml(r.uploaded_by_email)}</span><span>${prettySize(r.file_size)}</span><span>${prettyDate(r.created_at)}</span></div>${note}${reviewComment}</div></div><div class="recordactions">${statusPill(r.status)}${actions}</div></article>`;
+    }).join('');
+  }
+
+  function setTab(tab) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    $('uploadPanel').classList.toggle('hidden', tab !== 'upload');
+    $('minePanel').classList.toggle('hidden', tab !== 'mine');
+    $('reviewPanel').classList.toggle('hidden', tab !== 'review');
+  }
+
+  function selectFile(file) {
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) { selectedFile = null; $('fileChosen').classList.add('hidden'); $('fileInput').value = ''; showToast('This file is larger than the 50 MB limit.', true); return; }
+    selectedFile = file;
+    $('fileChosen').textContent = `${file.name} · ${prettySize(file.size)}`;
+    $('fileChosen').classList.remove('hidden');
+  }
+
+  async function submitFile(event) {
+    event.preventDefault();
+    if (!selectedFile) { showToast('Please choose a document first.', true); return; }
+    const reviewerEmail = $('reviewerEmail').value.trim().toLowerCase();
+    const ownEmail = (currentUser.email || '').toLowerCase();
+    if (!reviewerEmail || !reviewerEmail.includes('@')) { showToast('Enter a valid reviewer email address.', true); return; }
+    if (reviewerEmail === ownEmail) { showToast('Please assign a different co-worker as reviewer.', true); return; }
+    const btn = $('submitBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Uploading…';
+    const file = selectedFile;
+    const storagePath = `${currentUser.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+    let rowId = null;
+    try {
+      // Create the pending review row first. The storage INSERT policy checks this row.
+      const { data: row, error: insertError } = await db.from('employee_file_reviews').insert({
+        file_name: file.name, file_type: file.type || 'application/octet-stream', file_size: file.size,
+        storage_path: storagePath, uploaded_by: currentUser.id,
+        uploaded_by_email: ownEmail, reviewer_email: reviewerEmail,
+        uploader_note: $('uploaderNote').value.trim() || null, status: 'pending'
+      }).select().single();
+      if (insertError) throw insertError;
+      rowId = row.id;
+      const { error: uploadError } = await db.storage.from(BUCKET).upload(storagePath, file, {
+        cacheControl: '3600', upsert: false, contentType: file.type || 'application/octet-stream'
+      });
+      if (uploadError) throw uploadError;
+      selectedFile = null; $('fileInput').value = ''; $('fileChosen').classList.add('hidden'); $('uploaderNote').value = ''; $('reviewerEmail').value = '';
+      showToast('Document submitted successfully.'); setTab('mine'); await loadRecords();
+    } catch (error) {
+      const extra = rowId ? ' The submission record was created but the file upload did not finish; contact your administrator before retrying to avoid duplicate records.' : '';
+      showToast((error.message || 'Upload failed.') + extra, true);
+    } finally { btn.disabled = false; btn.innerHTML = 'Send for review <span>→</span>'; }
+  }
+
+  async function downloadRecord(id) {
+    const record = records.find(r => r.id === id);
+    if (!record) { showToast('Document record not found. Refresh and try again.', true); return; }
+    try {
+      const { data, error } = await db.storage.from(BUCKET).download(record.storage_path);
+      if (error) throw error;
+      const url = URL.createObjectURL(data);
+      const a = document.createElement('a'); a.href = url; a.download = record.file_name || 'document'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (error) { showToast('Download unavailable: ' + (error.message || 'Access denied.'), true); }
+  }
+
+  async function decide(id, status) {
+    const record = records.find(r => r.id === id);
+    if (!record || record.status !== 'pending') { showToast('This review is no longer pending. Refresh the page.', true); return; }
+    let comment = window.prompt(status === 'approved' ? 'Optional note for the uploader:' : 'Please enter a reason for rejecting this document:');
+    if (comment === null) return;
+    comment = comment.trim();
+    if (status === 'rejected' && !comment) { showToast('Please provide a reason when rejecting a document.', true); return; }
+    try {
+      const { error } = await db.from('employee_file_reviews').update({ status, reviewer_comment: comment || null }).eq('id', id).eq('status', 'pending');
+      if (error) throw error;
+      showToast(status === 'approved' ? 'Document approved.' : 'Document rejected.');
+      await loadRecords();
+    } catch (error) { showToast('Decision could not be saved: ' + (error.message || ''), true); }
+  }
+
+  async function signOut() { await db.auth.signOut(); currentUser = null; records = []; showAuth(); }
+
+  async function init() {
+    if (!window.supabase || !SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY.startsWith('PASTE_')) { showConfig(); return; }
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+    $('authForm').addEventListener('submit', handleAuth);
+    $('authSwitch').addEventListener('click', () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
+    $('forgotPassword').addEventListener('click', async () => {
+      const email = $('authEmail').value.trim();
+      if (!email) { setNotice($('authMessage'), 'Enter your work email first.', 'info'); return; }
+      const { error } = await db.auth.resetPasswordForEmail(email);
+      if (error) setNotice($('authMessage'), error.message, 'error');
+      else setNotice($('authMessage'), 'Password reset email sent. Check your inbox.', 'success');
+    });
+    $('signOutBtn').addEventListener('click', signOut);
+    $('refreshBtn').addEventListener('click', loadRecords);
+    document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('uploadForm').addEventListener('submit', submitFile);
+    $('browseBtn').addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', e => selectFile(e.target.files[0]));
+    const dz = $('dropzone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); selectFile(e.dataTransfer.files[0]); });
+    document.body.addEventListener('click', e => {
+      const button = e.target.closest('[data-action]'); if (!button) return;
+      const { action, id } = button.dataset;
+      if (action === 'download') downloadRecord(id);
+      if (action === 'approve') decide(id, 'approved');
+      if (action === 'reject') decide(id, 'rejected');
+    });
+    db.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      if (currentUser) { showApp(); setTimeout(() => loadRecords(), 0); }
+      else showAuth();
+    });
+    const { data: { session } } = await db.auth.getSession();
+    if (session?.user) { currentUser = session.user; showApp(); await loadRecords(); }
+    else { setAuthMode('signin'); showAuth(); }
+  }
+  init();
+</script>
+</body>
+</html>
