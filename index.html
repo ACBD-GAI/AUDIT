@@ -47,6 +47,21 @@
     .excel-preview-table th.excel-colhead{position:sticky;top:0;z-index:20;overflow:visible;user-select:none;padding-right:2px}.excel-col-resizer{position:absolute;right:-6px;top:-1px;bottom:-1px;width:13px;cursor:col-resize;z-index:40;touch-action:none;background:transparent}.excel-col-resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent}.excel-col-resizer:hover::after,.excel-col-resizer.dragging::after{background:#087f70}.excel-preview-table thead th.excel-rownum{position:sticky;top:0;left:0;z-index:50}.excel-preview-table tbody tr:first-child>td,.excel-preview-table tbody tr:first-child>th{position:sticky;top:22px;z-index:6;background:#fff}.excel-preview-table tbody tr:first-child>.excel-rownum{top:22px;left:0;z-index:12;background:#edf1f4}.excel-preview-note{display:flex;align-items:center;justify-content:space-between;gap:12px}.excel-load-more{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
     @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.dashboardhead{align-items:flex-start}.authwrap{min-height:calc(100vh - 100px)}}
     @media(max-width:560px){.shell{padding:0 15px}.topbar{height:62px}.main{padding:25px 0 42px}.authcard{padding:25px 20px;border-radius:16px}.dashboardhead{display:block}.userchip{margin-top:15px;max-width:100%;width:max-content}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat small{font-size:9px}.stat strong{font-size:21px}.panel{padding:16px}.tab{padding-left:8px;padding-right:8px;font-size:11px}.topright .onlinewrap{display:none}.h1{font-size:28px}}
+  
+    /* DOCFLOW preview: worksheet headers, first data row and row numbers scroll normally. */
+    .excel-preview-table th,.excel-preview-table td,
+    .excel-preview-table thead th,
+    .excel-preview-table tbody tr:first-child>td,
+    .excel-preview-table tbody tr:first-child>th,
+    .excel-preview-table .excel-rownum{
+      position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;inset:auto!important;z-index:auto!important;
+    }
+    /* Keep each resize handle anchored to its own column heading without freezing it. */
+    .excel-preview-table th.excel-colhead{position:relative!important;top:auto!important;left:auto!important;z-index:auto!important;}
+    .session-restore-card{text-align:center;max-width:480px}
+    .session-restore-card h1{margin-bottom:10px}
+    .session-restore-card .sub{margin-bottom:0}
+    .session-restore-card .spinner{margin:0 auto 16px}
   </style>
 </head>
 <body>
@@ -58,7 +73,18 @@
   </header>
 
   <main class="shell main">
-    <section id="authView" class="authwrap">
+    <section id="sessionRestoreView" class="authwrap">
+      <div class="authcard session-restore-card">
+        <div class="eyebrow">DOCFLOW workspace</div>
+        <h1>Restoring your workspace</h1>
+        <p id="sessionRestoreMessage" class="sub">Checking your saved sign-in…</p>
+        <div id="sessionRestoreActions" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
+          <button class="btn btn-primary" type="button" onclick="restoreSavedSession()">Try again</button>
+          <button class="btn btn-line" type="button" onclick="useAnotherAccount()">Sign in instead</button>
+        </div>
+      </div>
+    </section>
+    <section id="authView" class="authwrap hidden">
       <div class="authcard">
         <div class="eyebrow">Employee workspace</div>
         <h1 id="authTitle">Welcome to DOCFLOW</h1>
@@ -169,7 +195,7 @@
       </div>
       <nav id="previewTabs" class="preview-tabs hidden" aria-label="Workbook sheets"></nav>
       <div id="previewBody" class="preview-body"><div class="preview-loading"><span class="spinner preview-spinner"></span> Loading secure file preview…</div></div>
-      <footer class="preview-footer">Preview is for checking only. Download the original file to inspect it in its native desktop application.</footer>
+      <footer id="previewFooter" class="preview-footer">Preview is for checking only.</footer>
     </section>
   </div>
 
@@ -206,6 +232,7 @@
     let dashboardData = { submitted: [], assigned: [] };
     let activeTab = 'submitted';
     let activePreviewId = '';
+    let activePreviewCanDownload = true;
     let activeWorkbook = null;
     let activePreviewScale = 1;
     let activePreviewSheetIndex = 0;
@@ -228,7 +255,9 @@
       try { result = await response.json(); }
       catch (ignored) { throw new Error('DOCFLOW returned an unreadable response. Check that the Edge Function is deployed.'); }
       if (!response.ok || !result || result.ok !== true) {
-        throw new Error(result && result.message ? result.message : 'The DOCFLOW server returned an unexpected response.');
+        const error = new Error(result && result.message ? result.message : 'The DOCFLOW server returned an unexpected response.');
+        error.status = response.status;
+        throw error;
       }
       return result.data;
     }
@@ -460,6 +489,7 @@
       const data=await apiCall('getDashboard',{token:sessionToken});
       currentUser=data.user;
       dashboardData={submitted:data.submitted||[],assigned:data.assigned||[]};
+      document.getElementById('sessionRestoreView').classList.add('hidden');
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.remove('hidden');
@@ -472,21 +502,81 @@
       document.getElementById('statAssigned').textContent=dashboardData.assigned.filter(d=>d.status==='pending').length;
       renderDocuments();
     }
+    function isExpiredSessionError(error) {
+      const message = String(error && error.message || '').toLowerCase();
+      return error && error.status === 401 ||
+        /session has expired|session expired|invalid session|invalid session token|account is inactive|docflow account is inactive/.test(message);
+    }
+    function clearSavedSession() {
+      try { localStorage.removeItem('docflow_session'); } catch (ignored) {}
+      sessionToken = '';
+      currentUser = null;
+      dashboardData = { submitted: [], assigned: [] };
+    }
     async function refreshDashboard() {
       try { await loadDashboard(); }
-      catch(err) { localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; showAuth(); showNotice('authNotice',err.message); }
+      catch(err) {
+        if (isExpiredSessionError(err)) {
+          clearSavedSession();
+          showAuth();
+          showNotice('authNotice', 'Your saved session has expired. Please sign in again.');
+        } else {
+          // Keep a valid saved token when the service is temporarily unreachable.
+          showNotice('uploadNotice', 'DOCFLOW could not refresh the dashboard. Your saved sign-in has been kept. ' + (err.message || 'Try again shortly.'));
+        }
+      }
     }
     function showAuth() {
+      document.getElementById('sessionRestoreView').classList.add('hidden');
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('authView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.add('hidden');
       document.getElementById('changePasswordBtn').classList.add('hidden');
     }
+    function useAnotherAccount() {
+      const oldToken = sessionToken;
+      clearSavedSession();
+      document.getElementById('password').value = '';
+      backToEmail();
+      showAuth();
+      setAuthMode('login');
+      if (oldToken) apiCall('signOut', { token: oldToken }).catch(() => {});
+    }
     async function signOut() {
-      try { if(sessionToken) await apiCall('signOut',{token:sessionToken}); } catch(ignored) {}
-      localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; dashboardData={submitted:[],assigned:[]};
+      const oldToken = sessionToken;
+      clearSavedSession();
       document.getElementById('password').value='';
       backToEmail(); showAuth(); setAuthMode('login');
+      if (oldToken) { try { await apiCall('signOut',{token:oldToken}); } catch(ignored) {} }
+    }
+    async function restoreSavedSession() {
+      const message = document.getElementById('sessionRestoreMessage');
+      const actions = document.getElementById('sessionRestoreActions');
+      document.getElementById('sessionRestoreView').classList.remove('hidden');
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.add('hidden');
+      actions.classList.add('hidden');
+      if (!sessionToken) {
+        document.getElementById('sessionRestoreView').classList.add('hidden');
+        showAuth();
+        return;
+      }
+      message.textContent = 'Checking your saved sign-in. Your login will stay active when you refresh this page.';
+      try {
+        await loadDashboard();
+        document.getElementById('sessionRestoreView').classList.add('hidden');
+      } catch (error) {
+        if (isExpiredSessionError(error)) {
+          clearSavedSession();
+          document.getElementById('sessionRestoreView').classList.add('hidden');
+          showAuth();
+          showNotice('authNotice', 'Your saved session has expired. Please sign in again.');
+          return;
+        }
+        // Do not discard a good session for a temporary network or server error.
+        message.textContent = 'DOCFLOW could not reconnect right now. Your saved sign-in has not been removed. Check your connection and try again.';
+        actions.classList.remove('hidden');
+      }
     }
     function switchTab(tab) {
       activeTab=tab;
@@ -517,11 +607,10 @@
       list.innerHTML=docs.map(doc=>activeTab==='submitted'?submissionCard(doc):reviewCard(doc)).join('');
     }
     function submissionCard(d) {
-      const canDownload=d.status==='approved';
       return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name)+' · '+escapeHtml(d.reviewer_email)+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
         (d.uploader_note?'<div class="docnote">Your note: '+escapeHtml(d.uploader_note)+'</div>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Reviewer comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        '<div class="docactions">'+(canDownload?'<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">Preview approved file</button><button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>':'<span class="mutedsmall">'+(d.status==='rejected'?'This document was rejected.':'Download becomes available after approval.')+'</span>')+'</div></article>';
+        '<div class="docactions"><button class="btn btn-line" data-action="preview" data-preview-access="sender" data-id="'+escapeHtml(d.id)+'">▣ Preview document</button><span class="mutedsmall">Read-only preview · Sender download disabled</span></div></article>';
     }
     function reviewCard(d) {
       const actionable=d.status==='pending';
@@ -529,7 +618,7 @@
         (d.uploader_note?'<div class="docnote"><strong>Uploader note:</strong> '+escapeHtml(d.uploader_note)+'</div>':'')+
         (actionable?'<textarea class="reviewcomment" id="comment-'+escapeHtml(d.id)+'" maxlength="1500" placeholder="Add a review comment (optional)..."></textarea>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Your comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        '<div class="docactions"><button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview for checking</button>'+
+        '<div class="docactions"><button class="btn btn-line" data-action="preview" data-preview-access="reviewer" data-id="'+escapeHtml(d.id)+'">▣ Preview for checking</button>'+
         (actionable?'<button class="btn btn-success" data-action="approve" data-id="'+escapeHtml(d.id)+'">✓ Approve</button><button class="btn btn-danger" data-action="reject" data-id="'+escapeHtml(d.id)+'">✕ Reject</button>':'')+'</div></article>';
     }
     function fileChanged() {
@@ -569,6 +658,9 @@
       }
     }
     async function openDocument(id, download) {
+      if (download && dashboardData.submitted.some(doc => String(doc.id) === String(id))) {
+        throw new Error('Downloading is disabled for the sender. You can preview your submitted document only.');
+      }
       const tab = window.open('about:blank', '_blank');
       try {
         const result = await apiCall('getDocumentUrl', { token: sessionToken, documentId: id, download: !!download });
@@ -598,8 +690,12 @@
       document.getElementById('previewTabs').innerHTML = '';
       document.getElementById('previewTabs').classList.add('hidden');
       document.getElementById('previewDownloadBtn').disabled = true;
+      document.getElementById('previewDownloadBtn').classList.remove('hidden');
+      document.getElementById('previewFooter').textContent = 'Preview is for checking only.';
+      document.getElementById('previewBody').oncontextmenu = null;
+      activePreviewCanDownload = true;
     }
-    async function previewDocument(id) {
+    async function previewDocument(id, previewAccess = 'reviewer') {
       const doc = findDocument(id);
       if (!doc) throw new Error('This document is not available in your current list. Refresh and try again.');
       activePreviewId = String(id);
@@ -612,7 +708,14 @@
       document.getElementById('previewTitle').textContent = doc.file_name || 'Document preview';
       document.getElementById('previewMeta').textContent = (Number(doc.file_size_bytes || 0) / 1048576).toFixed(2) + ' MB · ' + (doc.mime_type || fileExt(doc.file_name) + ' file');
       document.getElementById('previewHint').textContent = 'Preparing secure preview…';
-      document.getElementById('previewDownloadBtn').disabled = false;
+      activePreviewCanDownload = previewAccess !== 'sender';
+      const downloadButton = document.getElementById('previewDownloadBtn');
+      downloadButton.classList.toggle('hidden', !activePreviewCanDownload);
+      downloadButton.disabled = !activePreviewCanDownload;
+      document.getElementById('previewFooter').textContent = activePreviewCanDownload
+        ? 'Preview is for checking. Reviewers may download the original file.'
+        : 'Sender preview only. Downloading is disabled for the sender.';
+      body.oncontextmenu = event => { if (!activePreviewCanDownload) event.preventDefault(); };
       tabs.innerHTML = '';
       tabs.classList.add('hidden');
       document.getElementById('previewSpreadsheetTools').classList.add('hidden');
@@ -641,7 +744,7 @@
           const frame = document.createElement('iframe');
           frame.className = 'preview-frame';
           frame.title = 'PDF document preview';
-          frame.src = result.url;
+          frame.src = activePreviewCanDownload ? result.url : result.url + '#toolbar=0&navpanes=0';
           body.replaceChildren(frame);
           return;
         }
@@ -652,8 +755,10 @@
           image.className = 'preview-image';
           image.alt = doc.file_name || 'Document image';
           image.referrerPolicy = 'no-referrer';
+          image.draggable = activePreviewCanDownload;
+          image.addEventListener('contextmenu', event => { if (!activePreviewCanDownload) event.preventDefault(); });
           image.src = result.url;
-          image.onerror = () => showPreviewMessage('Image preview unavailable', 'The browser could not display this image. Download the original file to inspect it.');
+          image.onerror = () => showPreviewMessage('Image preview unavailable', activePreviewCanDownload ? 'The browser could not display this image. Download the original file to inspect it.' : 'The browser could not display this image. Downloading is disabled for sender access.');
           wrap.appendChild(image);
           body.replaceChildren(wrap);
           return;
@@ -670,11 +775,11 @@
           document.getElementById('previewHint').textContent = text.length > 1000000 ? 'Text preview limited to the first 1,000,000 characters' : 'Text file preview';
           return;
         }
-        showPreviewMessage('Preview is not available for this file type', 'DOCFLOW can show Excel workbooks (.xls, .xlsx, .xlsm, .xlsb), CSV/TSV, PDF files, images and text files inside the website. Download the original file to check this format in its desktop application.', 'Supported preview formats are shown above. Your original file has not been converted or changed.');
+        showPreviewMessage('Preview is not available for this file type', activePreviewCanDownload ? 'DOCFLOW can show Excel workbooks (.xls, .xlsx, .xlsm, .xlsb), CSV/TSV, PDF files, images and text files inside the website. Download the original file to check this format in its desktop application.' : 'DOCFLOW can show Excel workbooks (.xls, .xlsx, .xlsm, .xlsb), CSV/TSV, PDF files, images and text files inside the website. This sender view does not allow downloads.', 'Supported preview formats are shown above. Your original file has not been converted or changed.');
       } catch (error) {
         if (requestNumber !== previewRequestNumber) return;
         document.getElementById('previewHint').textContent = 'Preview could not be displayed';
-        showPreviewMessage('Unable to preview this file', error.message || 'An unexpected preview error occurred.', 'Use “Download original” to open the file in its desktop application.');
+        showPreviewMessage('Unable to preview this file', error.message || 'An unexpected preview error occurred.', activePreviewCanDownload ? 'Use “Download original” to open the file in its desktop application.' : 'Downloading is disabled for sender access. Ask your reviewer if you need another file format.');
       }
     }
     function renderWorkbookPreview(workbook) {
@@ -1015,7 +1120,7 @@
         const note = document.createElement('div');
         note.className = 'excel-preview-note';
         const message = document.createElement('span');
-        message.textContent = 'Fast preview: showing ' + visibleRows.length.toLocaleString() + ' rows. Drag any vertical column divider to resize it independently of its text; the column headings and first worksheet row stay frozen while scrolling.';
+        message.textContent = 'Fast preview: showing ' + visibleRows.length.toLocaleString() + ' rows. Drag any vertical column divider to resize it independently of its text. Worksheet headings, rows and row numbers scroll normally; nothing is frozen.';
         const more = document.createElement('button');
         more.type = 'button';
         more.className = 'excel-load-more';
@@ -1080,7 +1185,7 @@
       } catch(err) { alert(err.message); }
     }
     document.getElementById('previewDownloadBtn').addEventListener('click', async()=>{
-      if (!activePreviewId) return;
+      if (!activePreviewId || !activePreviewCanDownload) return;
       const button = document.getElementById('previewDownloadBtn');
       button.disabled = true;
       try { await openDocument(activePreviewId, true); }
@@ -1109,17 +1214,13 @@
       btn.disabled=true;
       try {
         if(action==='download') await openDocument(id,true);
-        if(action==='preview') await previewDocument(id);
+        if(action==='preview') await previewDocument(id, btn.dataset.previewAccess || 'reviewer');
         if(action==='approve'||action==='reject') await reviewAction(id,action==='approve'?'approved':'rejected');
       } catch(err) { alert(err.message); }
       finally { btn.disabled=false; }
     });
     document.getElementById('otpCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
-    window.addEventListener('load',async()=>{
-      if(!sessionToken) return;
-      try { await loadDashboard(); }
-      catch(err) { localStorage.removeItem('docflow_session'); sessionToken=''; showAuth(); showNotice('authNotice','Please sign in again. '+err.message); }
-    });
+    window.addEventListener('load', restoreSavedSession);
   </script>
 </body>
 </html>
