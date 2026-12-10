@@ -667,17 +667,30 @@
       document.getElementById('listTitle').textContent=tab==='submitted'?'My submissions':tab==='assigned'?'Documents assigned to me':tab==='collaborating'?'Jobs from my friends':'My friends';
       renderDocuments();
     }
+    // A sender who accepts their own job must not see that job in any friend's
+    // My jobs list. The server should apply the same filter in getDashboard;
+    // this client-side guard also keeps it hidden after a dashboard refresh.
+    function isOwnerClaimedJob(doc) {
+      const claimantEmail=String(doc.job_claimed_by_email||'').trim().toLowerCase();
+      const ownerEmail=String(doc.uploader_email||'').trim().toLowerCase();
+      const claimantId=String(doc.job_claimed_by||'');
+      const ownerId=String(doc.uploader_id||doc.owner_id||doc.created_by||'');
+      return !!((claimantEmail && ownerEmail && claimantEmail===ownerEmail) ||
+        (claimantId && ownerId && claimantId===ownerId));
+    }
+
     function renderDocuments() {
       const list=document.getElementById('documentList');
       if(activeTab==='friends') { renderFriends(); return; }
-      const docs=activeTab==='submitted'?dashboardData.submitted:activeTab==='assigned'?dashboardData.assigned:dashboardData.collaborating;
+      const sourceDocs=activeTab==='submitted'?dashboardData.submitted:activeTab==='assigned'?dashboardData.assigned:dashboardData.collaborating;
+      const docs=activeTab==='collaborating'?sourceDocs.filter(doc=>!isOwnerClaimedJob(doc)):sourceDocs;
       document.getElementById('listCount').textContent=docs.length+' file'+(docs.length===1?'':'s');
       if(!docs.length) {
         list.innerHTML=activeTab==='submitted'
           ? '<div class="empty"><b>No submissions yet</b>Use the form to upload your first document for review.</div>'
           : activeTab==='assigned'
             ? '<div class="empty"><b>No documents assigned to you</b>When a co-worker assigns a document to your email, it will appear here.</div>'
-            : '<div class="empty"><b>No jobs from your friends yet</b>When someone who added you as a friend submits a document, approved jobs will appear here.</div>';
+            : '<div class="empty"><b>No available jobs from your friends</b>Approved jobs appear here until the document owner accepts the job themselves or another collaborator takes it.</div>';
         return;
       }
       list.innerHTML=docs.map(doc=>activeTab==='submitted'?submissionCard(doc):activeTab==='assigned'?reviewCard(doc):collaboratorJobCard(doc)).join('');
@@ -694,13 +707,17 @@
     function submissionCard(d) {
       const canPreview=d.status!=='uploading';
       const canDownload=d.status==='approved';
+      const claimantEmail=String(d.job_claimed_by_email||'').trim().toLowerCase();
+      const selfClaimed=d.job_claimed_by===currentUser?.id || (!!claimantEmail && claimantEmail===String(currentUser?.email||'').trim().toLowerCase());
+      const finished=d.job_status==='finished' || !!d.job_finished_at;
+      const claimed=!!d.job_claimed_by || d.job_status==='claimed';
       const statusMessage=d.status==='approved'
-        ? '<div class="sender-preview-notice">Approved. You can preview or download your document. Your friends can also choose this job from My jobs.</div>'
+        ? '<div class="sender-preview-notice">Approved. You can preview or download your document. You may take this job yourself, or leave it available to your friends.</div>'
         : d.status==='rejected'
           ? '<div class="sender-preview-notice">This document was rejected. Download is unavailable.</div>'
           : d.status==='uploading'
             ? '<div class="sender-preview-notice">Uploading… preview and download will be available when the upload finishes and the document is approved.</div>'
-            : '<div class="sender-preview-notice">Downloading is disabled until this document is approved. You can preview your submitted document now. Your friends can accept it after approval.</div>';
+            : '<div class="sender-preview-notice">You can preview your submitted document. Job acceptance and download become available after approval.</div>';
       const previewAction=canPreview
         ? '<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview submitted document</button>'
         : '<span class="mutedsmall">Preview will be available after the upload finishes.</span>';
@@ -708,17 +725,22 @@
         ? '<button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>'
         : '';
       let jobSummary='';
-      if(d.job_status==='finished' || d.job_finished_at) {
-        jobSummary='<div class="mutedsmall" style="margin-top:8px">Job finished by '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'a friend')+'.</div>';
-      } else if(d.job_status==='claimed' || d.job_claimed_by) {
-        jobSummary='<div class="mutedsmall" style="margin-top:8px">Job accepted by '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'a friend')+'. Other friends cannot download it.</div>';
+      let ownerJobAction='';
+      if(finished) {
+        jobSummary='<div class="job-state"><strong>JOB FINISHED.</strong> '+(selfClaimed?'You finished this job yourself.':'This job was finished by '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'a collaborator')+'.')+' Friend/collaborator access to this job is closed.</div>';
+      } else if(claimed && selfClaimed) {
+        jobSummary='<div class="job-state"><strong>YOU ACCEPTED YOUR OWN JOB.</strong> This job is now yours and will not be shown in your friends’/collaborators’ My jobs list. Mark it Finished when your work is complete.</div>';
+        ownerJobAction='<button class="btn btn-soft" data-action="finish-own-job" data-id="'+escapeHtml(d.id)+'">✓ Mark as Finished</button>';
+      } else if(claimed) {
+        jobSummary='<div class="job-state"><strong>JOB ACCEPTED BY A COLLABORATOR.</strong> '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'A collaborator')+' accepted this job. Other collaborators cannot download it.</div>';
       } else if(d.status==='approved') {
-        jobSummary='<div class="mutedsmall" style="margin-top:8px">Available to your friends in My jobs.</div>';
+        jobSummary='<div class="job-state"><strong>AVAILABLE FOR YOU OR YOUR FRIENDS.</strong> You can accept this job yourself. Once you accept it, it will disappear from your friends’/collaborators’ My jobs list.</div>';
+        ownerJobAction='<button class="btn btn-primary" data-action="claim-own-job" data-id="'+escapeHtml(d.id)+'">Take this job myself</button>';
       }
       return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name||d.reviewer_email||'Assigned reviewer')+' · '+escapeHtml(d.reviewer_email||'')+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
         (d.uploader_note?'<div class="docnote">Your note: '+escapeHtml(d.uploader_note)+'</div>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Reviewer comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        statusMessage+jobSummary+'<div class="docactions">'+previewAction+downloadAction+'</div></article>';
+        statusMessage+jobSummary+'<div class="docactions">'+previewAction+downloadAction+ownerJobAction+'</div></article>';
     }
     function reviewCard(d) {
       const actionable=d.status==='pending';
@@ -1455,6 +1477,36 @@
       updateDashboardDisplay(true);
       await openDocument(id,true);
     }
+    async function claimOwnJob(id) {
+      const doc=dashboardData.submitted.find(item=>String(item.id)===String(id));
+      if(!doc) throw new Error('This submitted document is not available. Refresh and try again.');
+      if(doc.status!=='approved') throw new Error('You can only accept your own job after the document is approved.');
+      if(doc.job_claimed_by || doc.job_status==='claimed' || doc.job_status==='finished') throw new Error('This job has already been accepted or finished. Refresh the dashboard.');
+      if(!window.confirm('Accept this job yourself? Once accepted, it will no longer appear in your friends’/collaborators’ My jobs list. You can mark it Finished when your work is complete.')) return;
+      const result=await apiCall('claimDocumentJob',{token:sessionToken,documentId:id});
+      doc.job_status='claimed';
+      doc.job_claimed_by=currentUser.id;
+      doc.job_claimed_at=result.claimedAt||new Date().toISOString();
+      doc.job_claimed_by_name=currentUser.fullName;
+      doc.job_claimed_by_email=currentUser.email;
+      updateDashboardDisplay(true);
+      void refreshDashboard({silent:true});
+    }
+
+    async function finishOwnJob(id) {
+      const doc=dashboardData.submitted.find(item=>String(item.id)===String(id));
+      if(!doc) throw new Error('This submitted document is not available. Refresh and try again.');
+      const isMine=doc.job_claimed_by===currentUser?.id ||
+        String(doc.job_claimed_by_email||'').trim().toLowerCase()===String(currentUser?.email||'').trim().toLowerCase();
+      if(!isMine || doc.job_status!=='claimed') throw new Error('You must accept this job yourself before marking it Finished.');
+      if(!window.confirm('Mark your own job as FINISHED? It will remain hidden from your friends/collaborators.')) return;
+      const result=await apiCall('finishDocumentJob',{token:sessionToken,documentId:id});
+      doc.job_status='finished';
+      doc.job_finished_at=result.finishedAt||new Date().toISOString();
+      updateDashboardDisplay(true);
+      void refreshDashboard({silent:true});
+    }
+
     async function finishCollaboratorJob(id) {
       const doc=dashboardData.collaborating.find(item=>String(item.id)===String(id));
       if(!doc) throw new Error('This job is not available. Refresh and try again.');
@@ -1523,6 +1575,8 @@
         if(action==='add-friend') await addFriendFromInput(btn);
         if(action==='remove-friend') await removeFriend(btn.dataset.friendId,btn);
         if(action==='claim-job') await claimJobAndDownload(id);
+        if(action==='claim-own-job') await claimOwnJob(id);
+        if(action==='finish-own-job') await finishOwnJob(id);
         if(action==='download-job') await openDocument(id,true);
         if(action==='finish-job') await finishCollaboratorJob(id);
       } catch(err) { alert(err.message); }
