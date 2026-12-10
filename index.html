@@ -8,6 +8,7 @@
   <style>
     :root{--ink:#182230;--muted:#687587;--line:#e6ebf0;--bg:#f4f7f9;--white:#fff;--teal:#087f70;--teal2:#0e9a86;--teal-soft:#e8f6f3;--red:#c2413b;--red-soft:#fff0ee;--amber:#9a6700;--amber-soft:#fff6df;--green:#16794c;--green-soft:#eaf7ef;--shadow:0 16px 50px rgba(21,38,56,.08)}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.shell{max-width:1180px;margin:auto;padding:0 24px}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center}.topinner{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em}.brandmark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#0b806f,#15a58f);display:grid;place-items:center;color:white;font-size:17px;box-shadow:0 6px 15px #0b806f30}.brand small{display:block;color:#84909d;font-size:9px;font-weight:700;letter-spacing:.2em;margin-top:2px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.online{width:7px;height:7px;border-radius:50%;background:#19a66f;display:inline-block;margin-right:6px}.main{padding:34px 0 60px}.hero{margin:0 0 24px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:800}.h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:8px 0 7px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.authwrap{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:30px 0}.authcard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);width:min(100%,480px);padding:34px}.authcard h1{font-size:26px;letter-spacing:-.035em;margin:0 0 8px}.authcard .sub{margin-bottom:24px}.modebar{display:grid;grid-template-columns:1fr 1fr;background:#f1f4f6;border-radius:12px;padding:4px;margin-bottom:24px}.modebar button{border:0;background:transparent;color:#687587;padding:10px;border-radius:9px;font-size:13px;font-weight:700}.modebar button.active{background:#fff;color:var(--teal);box-shadow:0 2px 8px #10203012}.field{margin:0 0 15px}.field label{display:block;color:#3b4858;font-size:12px;font-weight:700;margin-bottom:7px}.field input,.field textarea{display:block;width:100%;border:1px solid #dce3e9;background:#fff;border-radius:10px;padding:12px 13px;color:var(--ink);outline:none;transition:.15s}.field input:focus,.field textarea:focus{border-color:#39a897;box-shadow:0 0 0 3px #0e9a8619}.field textarea{min-height:82px;resize:vertical}.otpinput{font-size:25px!important;letter-spacing:.45em;text-align:center;font-weight:800}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s}.btn:active{transform:translateY(1px)}.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#066e62}.btn-soft{background:var(--teal-soft);color:var(--teal)}.btn-line{background:#fff;border:1px solid var(--line);color:#465363}.btn-danger{background:var(--red-soft);color:var(--red)}.btn-success{background:var(--green-soft);color:var(--green)}.btn-block{width:100%}.btn:disabled{opacity:.55;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}.notice{padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.5;margin:0 0 16px}.notice.error{background:var(--red-soft);color:#9d302a}.notice.info{background:#eef5fb;color:#385c7c}.notice.success{background:var(--green-soft);color:#176b45}.authfoot{text-align:center;color:#95a0ac;font-size:11px;margin-top:22px}.dashboardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}.userchip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px}.avatar{width:34px;height:34px;border-radius:11px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:800}.userchip strong{display:block;font-size:12px}.userchip small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:5px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #1b2b3c06}.panel h2{font-size:16px;margin:0 0 6px;letter-spacing:-.02em}.panelintro{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 18px}.uploadzone{border:1.5px dashed #b9d4cf;border-radius:13px;background:#f8fcfb;padding:18px;text-align:center;cursor:pointer}.uploadzone:hover{border-color:var(--teal);background:#f1faf8}.uploadicon{width:42px;height:42px;border-radius:13px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:20px;margin:0 auto 9px}.uploadzone strong{font-size:12px;display:block}.uploadzone span{font-size:11px;color:var(--muted);display:block;margin-top:5px}.filepicked{font-size:11px;color:var(--teal);font-weight:700;margin-top:10px;word-break:break-all}.tabrow{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:16px}.tab{border:0;background:transparent;padding:10px 13px 12px;font-size:12px;font-weight:750;color:#788494;border-bottom:2px solid transparent;margin-bottom:-1px}.tab.active{color:var(--teal);border-bottom-color:var(--teal)}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.listhead h2{margin:0}.count{font-size:11px;color:var(--muted);background:#f1f4f6;border-radius:99px;padding:4px 8px}.doclist{display:grid;gap:11px}.doccard{border:1px solid var(--line);border-radius:13px;padding:15px}.doctop{display:flex;gap:11px;align-items:flex-start}.fileicon{width:38px;height:40px;border-radius:9px;background:#f0f3f5;color:#657487;display:grid;place-items:center;font-size:11px;font-weight:850;flex:none;text-transform:uppercase}.docmain{min-width:0;flex:1}.docname{font-size:13px;font-weight:800;overflow-wrap:anywhere;margin:1px 0 4px}.docmeta{font-size:10px;color:var(--muted);line-height:1.55}.status{font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;border-radius:99px;padding:5px 8px;white-space:nowrap}.status.pending,.status.uploading{background:var(--amber-soft);color:var(--amber)}.status.approved{background:var(--green-soft);color:var(--green)}.status.rejected{background:var(--red-soft);color:var(--red)}.docnote{font-size:11px;color:#5d6978;margin:11px 0 0;line-height:1.5;background:#f7f9fa;padding:9px 10px;border-radius:8px}.docactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.docactions .btn{padding:8px 11px;font-size:11px}.reviewcomment{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:11px;min-height:54px;resize:vertical;margin-top:11px;outline:none}.reviewcomment:focus{border-color:#39a897}.empty{border:1px dashed #d9e0e6;border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty b{display:block;color:#526071;font-size:13px;margin-bottom:4px}.mutedsmall{color:var(--muted);font-size:10px}.progress{height:5px;background:#edf1f3;border-radius:99px;overflow:hidden;margin-top:9px}.progress>span{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}.spinner{width:14px;height:14px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.footer{text-align:center;color:#98a2ad;font-size:10px;margin-top:35px}.divider{height:1px;background:var(--line);margin:16px 0}.pill{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}.dot{width:6px;height:6px;border-radius:50%;background:#0b9c72}.mobileonly{display:none}
+    .preview-overlay{position:fixed;inset:0;z-index:1000;background:rgba(11,23,34,.72);display:flex;align-items:center;justify-content:center;padding:20px}.preview-overlay.hidden{display:none!important}.preview-dialog{width:min(1360px,100%);height:min(920px,calc(100vh - 40px));background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}.preview-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;border-bottom:1px solid var(--line);background:#fff}.preview-heading{min-width:0}.preview-heading h2{font-size:17px;letter-spacing:-.02em;margin:4px 0 3px;overflow-wrap:anywhere}.preview-meta{font-size:11px;color:var(--muted);margin:0}.preview-header-actions{display:flex;align-items:center;gap:8px;flex:none}.preview-header-actions .btn{white-space:nowrap}.preview-close{width:38px;height:38px;padding:0;font-size:16px}.preview-toolbar{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:#f7f9fa;border-bottom:1px solid var(--line);font-size:11px;color:#5f6c7b}.preview-readonly{font-size:9px;letter-spacing:.12em;font-weight:850;color:#718091;background:#e9eef1;border-radius:99px;padding:5px 8px;white-space:nowrap}.preview-tabs{display:flex;gap:5px;overflow:auto;padding:8px 12px 0;background:#f7f9fa;border-bottom:1px solid var(--line);flex:none}.preview-tabs.hidden{display:none}.sheet-tab{border:1px solid transparent;border-bottom:0;background:transparent;color:#687587;padding:9px 13px;border-radius:8px 8px 0 0;font-size:11px;font-weight:750;white-space:nowrap}.sheet-tab.active{background:#fff;border-color:var(--line);color:var(--teal)}.preview-body{flex:1;min-height:0;overflow:auto;background:#f2f5f7;position:relative}.preview-loading,.preview-message{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;color:var(--muted);font-size:13px}.preview-message strong{font-size:15px;color:var(--ink)}.preview-message p{max-width:560px;line-height:1.6;margin:0}.preview-spinner{border-color:#d9e4e8;border-top-color:var(--teal)}.preview-frame{display:block;width:100%;height:100%;min-height:560px;border:0;background:#fff}.preview-image-wrap{height:100%;min-height:400px;display:grid;place-items:center;padding:20px;overflow:auto}.preview-image{display:block;max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 4px 22px #10203016}.preview-text{margin:0;padding:22px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#263342;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100%;}.excel-preview-wrap{height:100%;overflow:auto;background:#fff}.excel-preview-table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{border-right:1px solid #e4e9ed;border-bottom:1px solid #e4e9ed;padding:7px 9px;min-width:90px;max-width:340px;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top;text-align:left}.excel-preview-table thead th{position:sticky;top:0;z-index:3;background:#edf2f4;color:#526171;text-align:center;font-weight:800;white-space:nowrap;min-width:70px}.excel-preview-table .excel-rownum{position:sticky;left:0;z-index:2;min-width:48px;width:48px;background:#f3f6f7;color:#718091;text-align:right;font-weight:700}.excel-preview-table thead .excel-rownum{z-index:4;left:0}.excel-preview-table tbody tr:nth-child(even) td{background:#fbfcfd}.excel-preview-table tbody td:first-of-type{border-left:0}.excel-preview-note{padding:9px 13px;background:#fff8e5;color:#85611b;border-bottom:1px solid #f0dfb4;font-size:11px;line-height:1.5}.preview-footer{padding:9px 16px;border-top:1px solid var(--line);font-size:10px;color:#84909d;text-align:center;background:#fff}@media(max-width:700px){.preview-overlay{padding:0}.preview-dialog{width:100%;height:100%;max-height:100%;border-radius:0}.preview-header{align-items:flex-start;padding:14px}.preview-header-actions{gap:5px}.preview-header-actions .btn{font-size:10px;padding:9px}.preview-heading h2{font-size:14px}.preview-meta{max-width:48vw}.preview-frame{min-height:420px}.preview-footer{font-size:9px}}
     @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.dashboardhead{align-items:flex-start}.authwrap{min-height:calc(100vh - 100px)}}
     @media(max-width:560px){.shell{padding:0 15px}.topbar{height:62px}.main{padding:25px 0 42px}.authcard{padding:25px 20px;border-radius:16px}.dashboardhead{display:block}.userchip{margin-top:15px;max-width:100%;width:max-content}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat small{font-size:9px}.stat strong{font-size:21px}.panel{padding:16px}.tab{padding-left:8px;padding-right:8px;font-size:11px}.topright .onlinewrap{display:none}.h1{font-size:28px}}
   </style>
@@ -81,7 +82,29 @@
     <div class="footer">DOCFLOW · Independent employee document approval workspace</div>
   </main>
 
+  <div id="previewOverlay" class="preview-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <section class="preview-dialog">
+      <header class="preview-header">
+        <div class="preview-heading">
+          <div class="eyebrow">Secure document preview</div>
+          <h2 id="previewTitle">Document preview</h2>
+          <p id="previewMeta" class="preview-meta">Preparing secure preview…</p>
+        </div>
+        <div class="preview-header-actions">
+          <button id="previewDownloadBtn" class="btn btn-success" type="button" disabled>↓ Download original</button>
+          <button class="btn btn-line preview-close" type="button" aria-label="Close preview" onclick="closePreview()">✕</button>
+        </div>
+      </header>
+      <div id="previewToolbar" class="preview-toolbar"><span id="previewHint">Loading file preview…</span><span class="preview-readonly">READ-ONLY PREVIEW</span></div>
+      <nav id="previewTabs" class="preview-tabs hidden" aria-label="Workbook sheets"></nav>
+      <div id="previewBody" class="preview-body"><div class="preview-loading"><span class="spinner preview-spinner"></span> Loading secure file preview…</div></div>
+      <footer class="preview-footer">Preview is for checking only. Download the original file to inspect it in its native desktop application.</footer>
+    </section>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Full SheetJS build is required for legacy .xls workbooks as well as .xlsx and .csv. -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     // GitHub Pages / Vercel frontend configuration. The publishable key is safe for browser use.
     const SUPABASE_URL = 'https://zjuivpsvhuzceltszjut.supabase.co';
@@ -110,6 +133,9 @@
     let currentUser = null;
     let dashboardData = { submitted: [], assigned: [] };
     let activeTab = 'submitted';
+    let activePreviewId = '';
+    let activeWorkbook = null;
+    let previewRequestNumber = 0;
 
     async function apiCall(action, payload = {}) {
       if (!SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY.includes('PASTE_YOUR_')) {
@@ -263,7 +289,7 @@
       return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name)+' · '+escapeHtml(d.reviewer_email)+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
         (d.uploader_note?'<div class="docnote">Your note: '+escapeHtml(d.uploader_note)+'</div>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Reviewer comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        '<div class="docactions">'+(canDownload?'<button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>':'<span class="mutedsmall">'+(d.status==='rejected'?'This document was rejected.':'Download becomes available after approval.')+'</span>')+'</div></article>';
+        '<div class="docactions">'+(canDownload?'<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">Preview approved file</button><button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>':'<span class="mutedsmall">'+(d.status==='rejected'?'This document was rejected.':'Download becomes available after approval.')+'</span>')+'</div></article>';
     }
     function reviewCard(d) {
       const actionable=d.status==='pending';
@@ -271,7 +297,7 @@
         (d.uploader_note?'<div class="docnote"><strong>Uploader note:</strong> '+escapeHtml(d.uploader_note)+'</div>':'')+
         (actionable?'<textarea class="reviewcomment" id="comment-'+escapeHtml(d.id)+'" maxlength="1500" placeholder="Add a review comment (optional)..."></textarea>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Your comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        '<div class="docactions"><button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">↗ Preview file</button>'+
+        '<div class="docactions"><button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview for checking</button>'+
         (actionable?'<button class="btn btn-success" data-action="approve" data-id="'+escapeHtml(d.id)+'">✓ Approve</button><button class="btn btn-danger" data-action="reject" data-id="'+escapeHtml(d.id)+'">✕ Reject</button>':'')+'</div></article>';
     }
     function fileChanged() {
@@ -321,6 +347,152 @@
         throw error;
       }
     }
+
+    function findDocument(id) {
+      return [...dashboardData.submitted, ...dashboardData.assigned].find(d => String(d.id) === String(id));
+    }
+    function showPreviewMessage(title, message, detail) {
+      const body = document.getElementById('previewBody');
+      body.innerHTML = '<div class="preview-message"><strong>'+escapeHtml(title)+'</strong><p>'+escapeHtml(message)+'</p>'+(detail?'<p class="mutedsmall">'+escapeHtml(detail)+'</p>':'')+'</div>';
+    }
+    function closePreview() {
+      previewRequestNumber++;
+      activePreviewId = '';
+      activeWorkbook = null;
+      document.getElementById('previewOverlay').classList.add('hidden');
+      document.getElementById('previewBody').innerHTML = '';
+      document.getElementById('previewTabs').innerHTML = '';
+      document.getElementById('previewTabs').classList.add('hidden');
+      document.getElementById('previewDownloadBtn').disabled = true;
+    }
+    async function previewDocument(id) {
+      const doc = findDocument(id);
+      if (!doc) throw new Error('This document is not available in your current list. Refresh and try again.');
+      activePreviewId = String(id);
+      activeWorkbook = null;
+      const requestNumber = ++previewRequestNumber;
+      const overlay = document.getElementById('previewOverlay');
+      const body = document.getElementById('previewBody');
+      const tabs = document.getElementById('previewTabs');
+      overlay.classList.remove('hidden');
+      document.getElementById('previewTitle').textContent = doc.file_name || 'Document preview';
+      document.getElementById('previewMeta').textContent = (Number(doc.file_size_bytes || 0) / 1048576).toFixed(2) + ' MB · ' + (doc.mime_type || fileExt(doc.file_name) + ' file');
+      document.getElementById('previewHint').textContent = 'Preparing secure preview…';
+      document.getElementById('previewDownloadBtn').disabled = false;
+      tabs.innerHTML = '';
+      tabs.classList.add('hidden');
+      body.innerHTML = '<div class="preview-loading"><span class="spinner preview-spinner"></span> Loading secure file preview…</div>';
+      try {
+        const result = await apiCall('getDocumentUrl', { token: sessionToken, documentId: id, download: false });
+        if (requestNumber !== previewRequestNumber) return;
+        const extension = String(fileExt(doc.file_name)).toLowerCase();
+        const spreadsheetTypes = ['xls','xlsx','xlsm','xlsb','csv','tsv','ods'];
+        const imageTypes = ['png','jpg','jpeg','gif','webp','bmp','svg','tif','tiff'];
+        const textTypes = ['txt','log','json','xml','md','yaml','yml'];
+        document.getElementById('previewHint').textContent = 'Secure preview loaded · Original file remains unchanged';
+
+        if (spreadsheetTypes.includes(extension)) {
+          if (!window.XLSX) throw new Error('The spreadsheet preview library did not load. Check your internet connection, then refresh the page.');
+          const response = await fetch(result.url);
+          if (!response.ok) throw new Error('Could not retrieve the workbook for preview (HTTP ' + response.status + ').');
+          const arrayBuffer = await response.arrayBuffer();
+          if (requestNumber !== previewRequestNumber) return;
+          const workbook = window.XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellStyles: false, cellHTML: false, bookVBA: false });
+          if (!workbook.SheetNames || !workbook.SheetNames.length) throw new Error('This workbook does not contain a readable worksheet.');
+          renderWorkbookPreview(workbook);
+          return;
+        }
+        if (extension === 'pdf') {
+          const frame = document.createElement('iframe');
+          frame.className = 'preview-frame';
+          frame.title = 'PDF document preview';
+          frame.src = result.url;
+          body.replaceChildren(frame);
+          return;
+        }
+        if (imageTypes.includes(extension)) {
+          const wrap = document.createElement('div');
+          wrap.className = 'preview-image-wrap';
+          const image = document.createElement('img');
+          image.className = 'preview-image';
+          image.alt = doc.file_name || 'Document image';
+          image.referrerPolicy = 'no-referrer';
+          image.src = result.url;
+          image.onerror = () => showPreviewMessage('Image preview unavailable', 'The browser could not display this image. Download the original file to inspect it.');
+          wrap.appendChild(image);
+          body.replaceChildren(wrap);
+          return;
+        }
+        if (textTypes.includes(extension)) {
+          const response = await fetch(result.url);
+          if (!response.ok) throw new Error('Could not retrieve the text file for preview (HTTP ' + response.status + ').');
+          const text = await response.text();
+          if (requestNumber !== previewRequestNumber) return;
+          const pre = document.createElement('pre');
+          pre.className = 'preview-text';
+          pre.textContent = text.slice(0, 1000000);
+          body.replaceChildren(pre);
+          document.getElementById('previewHint').textContent = text.length > 1000000 ? 'Text preview limited to the first 1,000,000 characters' : 'Text file preview';
+          return;
+        }
+        showPreviewMessage('Preview is not available for this file type', 'DOCFLOW can show Excel workbooks (.xls, .xlsx, .xlsm, .xlsb), CSV/TSV, PDF files, images and text files inside the website. Download the original file to check this format in its desktop application.', 'Supported preview formats are shown above. Your original file has not been converted or changed.');
+      } catch (error) {
+        if (requestNumber !== previewRequestNumber) return;
+        document.getElementById('previewHint').textContent = 'Preview could not be displayed';
+        showPreviewMessage('Unable to preview this file', error.message || 'An unexpected preview error occurred.', 'Use “Download original” to open the file in its desktop application.');
+      }
+    }
+    function renderWorkbookPreview(workbook) {
+      activeWorkbook = workbook;
+      const tabs = document.getElementById('previewTabs');
+      tabs.innerHTML = workbook.SheetNames.map((name, index) => '<button type="button" class="sheet-tab'+(index===0?' active':'')+'" data-preview-sheet="'+index+'">'+escapeHtml(name)+'</button>').join('');
+      tabs.classList.toggle('hidden', workbook.SheetNames.length < 2);
+      renderWorkbookSheet(0);
+    }
+    function renderWorkbookSheet(sheetIndex) {
+      if (!activeWorkbook) return;
+      const sheetName = activeWorkbook.SheetNames[sheetIndex];
+      const sheet = activeWorkbook.Sheets[sheetName];
+      const tabs = document.getElementById('previewTabs');
+      tabs.querySelectorAll('[data-preview-sheet]').forEach(button => button.classList.toggle('active', Number(button.dataset.previewSheet) === sheetIndex));
+      const body = document.getElementById('previewBody');
+      if (!sheet || !sheet['!ref']) {
+        body.innerHTML = '<div class="preview-message"><strong>Empty worksheet</strong><p>This sheet does not contain visible cell data.</p></div>';
+        document.getElementById('previewHint').textContent = sheetName + ' · Empty worksheet';
+        return;
+      }
+      const range = window.XLSX.utils.decode_range(sheet['!ref']);
+      const totalRows = range.e.r - range.s.r + 1;
+      const totalCols = range.e.c - range.s.c + 1;
+      const maxRows = 1000;
+      const maxCols = 40;
+      const rowsToShow = Math.min(totalRows, maxRows);
+      const colsToShow = Math.min(totalCols, maxCols);
+      let html = '<div class="excel-preview-wrap"><table class="excel-preview-table"><thead><tr><th class="excel-rownum">#</th>';
+      for (let c = 0; c < colsToShow; c++) html += '<th>' + window.XLSX.utils.encode_col(range.s.c + c) + '</th>';
+      html += '</tr></thead><tbody>';
+      for (let r = 0; r < rowsToShow; r++) {
+        const worksheetRow = range.s.r + r;
+        html += '<tr><th class="excel-rownum">' + (worksheetRow + 1) + '</th>';
+        for (let c = 0; c < colsToShow; c++) {
+          const cell = sheet[window.XLSX.utils.encode_cell({ r: worksheetRow, c: range.s.c + c })];
+          let value = '';
+          if (cell) {
+            if (cell.w !== undefined && cell.w !== null) value = cell.w;
+            else if (cell.v !== undefined && cell.v !== null) value = cell.v instanceof Date ? cell.v.toLocaleString() : String(cell.v);
+            else if (cell.f) value = '=' + cell.f;
+          }
+          html += '<td>' + (value === '' ? '&nbsp;' : escapeHtml(value)) + '</td>';
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table></div>';
+      if (totalRows > rowsToShow || totalCols > colsToShow) {
+        html = '<div class="excel-preview-note">Showing '+rowsToShow.toLocaleString()+' of '+totalRows.toLocaleString()+' rows and '+colsToShow+' of '+totalCols+' columns in this sheet. Download the original workbook for the complete worksheet.</div>' + html;
+      }
+      body.innerHTML = html;
+      document.getElementById('previewHint').textContent = sheetName + ' · ' + totalRows.toLocaleString() + ' rows × ' + totalCols.toLocaleString() + ' columns';
+    }
     async function reviewAction(id, decision) {
       const field=document.getElementById('comment-'+id);
       const comment=field?field.value.trim():'';
@@ -331,13 +503,32 @@
         await refreshDashboard();
       } catch(err) { alert(err.message); }
     }
+    document.getElementById('previewDownloadBtn').addEventListener('click', async()=>{
+      if (!activePreviewId) return;
+      const button = document.getElementById('previewDownloadBtn');
+      button.disabled = true;
+      try { await openDocument(activePreviewId, true); }
+      catch (error) { alert(error.message); }
+      finally { button.disabled = false; }
+    });
+    document.getElementById('previewTabs').addEventListener('click', event=>{
+      const tab = event.target.closest('[data-preview-sheet]');
+      if (tab) renderWorkbookSheet(Number(tab.dataset.previewSheet));
+    });
+    document.getElementById('previewOverlay').addEventListener('click', event=>{
+      if (event.target.id === 'previewOverlay') closePreview();
+    });
+    document.addEventListener('keydown', event=>{
+      if (event.key === 'Escape' && !document.getElementById('previewOverlay').classList.contains('hidden')) closePreview();
+    });
+
     document.addEventListener('click', async event=>{
       const btn=event.target.closest('[data-action]'); if(!btn) return;
       const action=btn.dataset.action, id=btn.dataset.id;
       btn.disabled=true;
       try {
         if(action==='download') await openDocument(id,true);
-        if(action==='preview') await openDocument(id,false);
+        if(action==='preview') await previewDocument(id);
         if(action==='approve'||action==='reject') await reviewAction(id,action==='approve'?'approved':'rejected');
       } catch(err) { alert(err.message); }
       finally { btn.disabled=false; }
