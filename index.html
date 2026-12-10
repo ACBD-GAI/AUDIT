@@ -240,6 +240,9 @@
     let dashboardSyncBusy = false;
     let dashboardMutationDepth = 0;
     let dashboardSnapshotKey = '';
+    // Keep only the most recently previewed workbook in memory for instant repeat opens.
+    let cachedPreviewWorkbook = null;
+    const DOCFLOW_XLSX_CDN = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 
     async function apiCall(action, payload = {}) {
       if (!SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY.includes('PASTE_YOUR_')) {
@@ -601,6 +604,7 @@
       stopDashboardSync();
       try { if(sessionToken) await apiCall('signOut',{token:sessionToken}); } catch(ignored) {}
       localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; dashboardData={submitted:[],assigned:[]};
+      cachedPreviewWorkbook=null;
       document.getElementById('password').value='';
       backToEmail(); showAuth(); setAuthMode('login');
     }
@@ -756,6 +760,53 @@
       document.getElementById('previewDownloadBtn').classList.remove('hidden');
       document.querySelector('.preview-footer').textContent = 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
     }
+    async function readWorkbookOffMainThread(arrayBuffer, rowLimit = 0) {
+      const options = { type: 'array', cellDates: false, cellStyles: false, cellHTML: false, bookVBA: false, bookFiles: false, bookDeps: false, dense: false };
+      if (rowLimit > 0) options.sheetRows = rowLimit;
+      if (!window.Worker || !window.Blob || !window.URL || !URL.createObjectURL) {
+        return window.XLSX.read(arrayBuffer, options);
+      }
+      const workerSource = `
+        let sheetJsReady = false;
+        try { importScripts(${JSON.stringify(DOCFLOW_XLSX_CDN)}); sheetJsReady = !!self.XLSX; }
+        catch (error) { self.postMessage({ ok:false, workerUnavailable:true, error:String(error && error.message || error) }); }
+        self.onmessage = function(event) {
+          if (!sheetJsReady) return;
+          try {
+            const workbook = self.XLSX.read(event.data, ${JSON.stringify(options)});
+            self.postMessage({ ok:true, workbook:workbook });
+          } catch (error) {
+            self.postMessage({ ok:false, error:String(error && error.message || error) });
+          }
+        };
+      `;
+      let worker = null;
+      let blobUrl = '';
+      try {
+        blobUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+        worker = new Worker(blobUrl);
+        const workbook = await new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = (fn, value) => { if (settled) return; settled = true; fn(value); };
+          worker.onmessage = event => {
+            const result = event.data || {};
+            if (result.ok && result.workbook) finish(resolve, result.workbook);
+            else finish(reject, new Error(result.error || 'Background workbook reader could not start.'));
+          };
+          worker.onerror = event => finish(reject, new Error(event.message || 'Background workbook reader failed.'));
+          worker.onmessageerror = () => finish(reject, new Error('Background workbook data could not be transferred.'));
+          worker.postMessage(arrayBuffer);
+        });
+        return workbook;
+      } catch (workerError) {
+        // Compatibility fallback: older browsers or restrictive content policies can block Blob workers.
+        return window.XLSX.read(arrayBuffer, options);
+      } finally {
+        if (worker) worker.terminate();
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+      }
+    }
+
     async function previewDocument(id) {
       const doc = findDocument(id);
       if (!doc) throw new Error('This document is not available in your current list. Refresh and try again.');
@@ -797,15 +848,23 @@
 
         if (spreadsheetTypes.includes(extension)) {
           if (!window.XLSX) throw new Error('The spreadsheet preview library did not load. Check your internet connection, then refresh the page.');
+          if (cachedPreviewWorkbook && cachedPreviewWorkbook.id === String(id)) {
+            if (requestNumber !== previewRequestNumber) return;
+            document.getElementById('previewHint').textContent = 'Opening saved preview…';
+            renderWorkbookPreview(cachedPreviewWorkbook.workbook);
+            return;
+          }
           const response = await fetch(result.url);
           if (!response.ok) throw new Error('Could not retrieve the workbook for preview (HTTP ' + response.status + ').');
           document.getElementById('previewHint').textContent = 'Download complete · Preparing a fast preview…';
           const arrayBuffer = await response.arrayBuffer();
           if (requestNumber !== previewRequestNumber) return;
-          await new Promise(resolve => requestAnimationFrame(() => resolve()));
-          document.getElementById('previewHint').textContent = 'Reading workbook…';
-          const workbook = window.XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellStyles: false, cellHTML: false, bookVBA: false, bookFiles: false, dense: false });
+          document.getElementById('previewHint').textContent = 'Preparing a fast first-page preview…';
+          // Parse only the first 250 rows initially. Large workbooks are expanded only when needed.
+          const workbook = await readWorkbookOffMainThread(arrayBuffer, 250);
+          if (requestNumber !== previewRequestNumber) return;
           if (!workbook.SheetNames || !workbook.SheetNames.length) throw new Error('This workbook does not contain a readable worksheet.');
+          cachedPreviewWorkbook = { id:String(id), workbook:workbook, arrayBuffer:arrayBuffer, partial:true, full:false };
           renderWorkbookPreview(workbook);
           return;
         }
@@ -1008,18 +1067,16 @@
       return Number.isFinite(number) && number > 0 ? number - 1 : -1;
     }
 
-    function buildExcelBreakSets(sheet, range, visibleCols, visibleRows, pageInfo) {
-      const rowBreaks=new Set(), colBreaks=new Set();
-      const print=sheet['!print'] || {};
-      const rawRows=print.rowBreaks || sheet['!rowBreaks'] || [];
-      const rawCols=print.colBreaks || sheet['!colBreaks'] || [];
-      rawRows.forEach(item=>{const index=getBreakIndex(item,'R');if(index>=range.s.r&&index<range.e.r)rowBreaks.add(index);});
-      rawCols.forEach(item=>{const index=getBreakIndex(item,'C');if(index>=range.s.c&&index<range.e.c)colBreaks.add(index);});
-      let usedWidth=0,lastCol=null;
-      visibleCols.forEach(col=>{const width=col.width;if(lastCol!==null&&usedWidth+width>(pageInfo.breakWidthPx||pageInfo.usableWidthPx)){if(!colBreaks.has(lastCol))colBreaks.add(lastCol);usedWidth=0;}usedWidth+=width;lastCol=col.index;});
-      let usedHeight=0,lastRow=null;
-      visibleRows.forEach(row=>{const height=row.height;if(lastRow!==null&&usedHeight+height>(pageInfo.breakHeightPx||pageInfo.usableHeightPx)){if(!rowBreaks.has(lastRow))rowBreaks.add(lastRow);usedHeight=0;}usedHeight+=height;lastRow=row.index;});
-      return {rowBreaks,colBreaks};
+    function buildExcelBreakSets(sheet, range) {
+      // Respect explicit manual page breaks only. Calculating automatic print pagination
+      // across every worksheet row was expensive and is not needed for an on-screen preview.
+      const rowBreaks = new Set(), colBreaks = new Set();
+      const print = sheet['!print'] || {};
+      const rawRows = print.rowBreaks || sheet['!rowBreaks'] || [];
+      const rawCols = print.colBreaks || sheet['!colBreaks'] || [];
+      rawRows.forEach(item => { const index=getBreakIndex(item,'R'); if(index>=range.s.r && index<range.e.r) rowBreaks.add(index); });
+      rawCols.forEach(item => { const index=getBreakIndex(item,'C'); if(index>=range.s.c && index<range.e.c) colBreaks.add(index); });
+      return { rowBreaks, colBreaks };
     }
 
     function getExcelCellValue(cell) {
@@ -1032,124 +1089,186 @@
       return cell.f ? '=' + cell.f : '';
     }
 
-    function renderWorkbookSheet(sheetIndex) {
+    function renderWorkbookSheet(sheetIndex, initialRows = 75) {
       if (!activeWorkbook) return;
-      const sheetName=activeWorkbook.SheetNames[sheetIndex];
-      const sheet=activeWorkbook.Sheets[sheetName];
-      activePreviewSheetIndex=sheetIndex;
-      const body=document.getElementById('previewBody');
+      const sheetName = activeWorkbook.SheetNames[sheetIndex];
+      const sheet = activeWorkbook.Sheets[sheetName];
+      activePreviewSheetIndex = sheetIndex;
+      const body = document.getElementById('previewBody');
       if (!sheet || !sheet['!ref']) {
-        body.innerHTML='<div class="preview-message"><strong>Empty worksheet</strong><p>This visible sheet does not contain a used cell range.</p></div>';
-        document.getElementById('previewHint').textContent=sheetName+' · Empty worksheet';
-        document.getElementById('previewPageInfo').textContent='No printable cell range';
+        body.innerHTML = '<div class="preview-message"><strong>Empty worksheet</strong><p>This visible sheet does not contain a used cell range.</p></div>';
+        document.getElementById('previewHint').textContent = sheetName + ' · Empty worksheet';
+        document.getElementById('previewPageInfo').textContent = 'No printable cell range';
         return;
       }
-      const usedRange=window.XLSX.utils.decode_range(sheet['!ref']);
-      const selected=getExcelPrintRange(activeWorkbook,sheetName,sheetIndex,sheet,usedRange);
-      const lastUsedRow=Math.max(usedRange.e.r,selected.range?selected.range.e.r:0);
-      const range={s:{r:0,c:0},e:{r:lastUsedRow,c:21}};
-      const rowMeta=sheet['!rows']||[], colMeta=sheet['!cols']||[];
-      const visibleCols=[];
-      for(let c=0;c<22;c++){
-        const info=colMeta[c];
-        const hidden=!!(info&&(info.hidden||Number(info.width)===0||Number(info.wpx)===0||Number(info.wch)===0));
-        const width=hidden?(c===1?4:3):Math.max(1,getExcelColumnWidth(info));
-        visibleCols.push({index:c,width,hidden});
-      }
-      const visibleRows=[];
-      for(let r=0;r<=lastUsedRow;r++){
-        if(r===1) continue; // Row 2 remains hidden in DOCFLOW preview only.
-        const height=getExcelRowHeight(rowMeta[r]);
-        if(height>0) visibleRows.push({index:r,height});
-      }
-      if(!visibleRows.length){showPreviewMessage('No visible cells in this range','The worksheet range contains only hidden rows. The original workbook is unchanged.');return;}
 
-      const pageInfo=getExcelPageInfo(sheet);
-      const breaks=buildExcelBreakSets(sheet,range,visibleCols,visibleRows,pageInfo);
-      const mergeAt=new Map(), covered=new Set(), rowSpanHeights=new Map();
-      (sheet['!merges']||[]).forEach(merge=>{
-        const sr=Math.max(range.s.r,merge.s.r), er=Math.min(range.e.r,merge.e.r);
-        const sc=Math.max(range.s.c,merge.s.c), ec=Math.min(range.e.c,merge.e.c);
-        if(sr>er||sc>ec)return;
-        let mergeRows=0,mergeHeight=0,mergeCols=0;
-        visibleRows.forEach(row=>{if(row.index>=sr&&row.index<=er){mergeRows++;mergeHeight+=row.height;}});
-        visibleCols.forEach(col=>{if(col.index>=sc&&col.index<=ec)mergeCols++;});
-        if(!mergeRows||!mergeCols)return;
+      const parsedRange = window.XLSX.utils.decode_range(sheet['!ref']);
+      const fullRange = window.XLSX.utils.decode_range(sheet['!fullref'] || sheet['!ref']);
+      const usedRange = fullRange;
+      const selected = getExcelPrintRange(activeWorkbook, sheetName, sheetIndex, sheet, usedRange);
+      const lastUsedRow = Math.max(fullRange.e.r, selected.range ? selected.range.e.r : 0);
+      const partialCache = !!(cachedPreviewWorkbook && cachedPreviewWorkbook.id === String(activePreviewId) && !cachedPreviewWorkbook.full);
+      const canLoadFull = partialCache && (fullRange.e.r > parsedRange.e.r || (!sheet['!fullref'] && parsedRange.e.r >= 249));
+      const range = { s:{r:0,c:0}, e:{r:lastUsedRow,c:21} };
+      const rowMeta = sheet['!rows'] || [];
+      const colMeta = sheet['!cols'] || [];
+      const visibleCols = [];
+      for (let c=0; c<22; c++) {
+        const info = colMeta[c];
+        const hidden = !!(info && (info.hidden || Number(info.width)===0 || Number(info.wpx)===0 || Number(info.wch)===0));
+        const width = hidden ? (c===1 ? 4 : 3) : Math.max(1,getExcelColumnWidth(info));
+        visibleCols.push({ index:c, width, hidden, addressPrefix:window.XLSX.utils.encode_col(c) });
+      }
+
+      const pageInfo = getExcelPageInfo(sheet);
+      const breaks = buildExcelBreakSets(sheet, range);
+      const mergeAt = new Map();
+      const covered = new Set();
+      (sheet['!merges'] || []).forEach(merge => {
+        const sr=Math.max(0,merge.s.r), er=Math.min(parsedRange.e.r,merge.e.r);
+        const sc=Math.max(0,merge.s.c), ec=Math.min(21,merge.e.c);
+        if(sr>er || sc>ec) return;
+        let rowSpan=0, mergeHeight=0;
+        for(let r=sr;r<=er;r++) {
+          if(r===1) continue; // row 2 intentionally remains hidden in this preview
+          const height=getExcelRowHeight(rowMeta[r]);
+          if(height>0){rowSpan++;mergeHeight+=height;}
+        }
+        if(!rowSpan) return;
+        const colSpan=ec-sc+1;
         const key=merge.s.r+':'+merge.s.c;
-        mergeAt.set(key,{rowSpan:mergeRows,colSpan:mergeCols,height:mergeHeight});
-        rowSpanHeights.set(key,mergeHeight);
-        for(let rr=sr;rr<=er;rr++)for(let cc=sc;cc<=ec;cc++)if(!(rr===merge.s.r&&cc===merge.s.c))covered.add(rr+':'+cc);
+        mergeAt.set(key,{rowSpan,colSpan,height:mergeHeight});
+        for(let rr=sr;rr<=er;rr++) for(let cc=sc;cc<=ec;cc++) {
+          if(!(rr===merge.s.r && cc===merge.s.c)) covered.add(rr+':'+cc);
+        }
       });
-      const printRange=selected.range||usedRange;
-      const printTop=Math.max(range.s.r,printRange.s.r), printBottom=Math.min(range.e.r,printRange.e.r);
-      const printLeft=Math.max(range.s.c,printRange.s.c), printRight=Math.min(range.e.c,printRange.e.c);
-      const state={sheet,sheetName,range,visibleRows,visibleCols,breaks,mergeAt,covered,printTop,printBottom,printLeft,printRight,selected,pageInfo,renderedRows:0};
+
+      const printRange=selected.range || usedRange;
+      const printTop=Math.max(0,printRange.s.r), printBottom=Math.min(lastUsedRow,printRange.e.r);
+      const printLeft=Math.max(0,printRange.s.c), printRight=Math.min(21,printRange.e.c);
+      const state={
+        sheet, sheetName, range, lastUsedRow, rowMeta, visibleCols, breaks, mergeAt, covered,
+        printTop, printBottom, printLeft, printRight, selected, pageInfo,
+        nextRowIndex:0, renderedRows:0, parsedThrough:parsedRange.e.r,
+        fullLoadAvailable:canLoadFull, appending:false, finished:false
+      };
       activePreviewRenderState=state;
       const initialTableWidth=42+visibleCols.reduce((sum,col)=>sum+col.width,0);
-      let html='<div class="excel-preview-viewport"><div class="excel-load-more-wrap" id="excelLoadMoreWrap"><span id="excelLoadMoreText">Preparing first '+Math.min(75,visibleRows.length)+' rows…</span><button type="button" id="excelLoadMoreBtn">Load next 150 rows</button></div><div id="excelPreviewZoom" class="excel-preview-zoom" style="zoom:'+activePreviewScale+'"><div class="excel-page-canvas">';
+      let html='<div class="excel-preview-viewport"><div class="excel-load-more-wrap" id="excelLoadMoreWrap"><span id="excelLoadMoreText">Preparing first rows…</span><button type="button" id="excelLoadMoreBtn">Load next 150 rows</button></div><div id="excelPreviewZoom" class="excel-preview-zoom" style="zoom:'+activePreviewScale+'"><div class="excel-page-canvas">';
       html+='<div class="excel-page-caption">Worksheet view: A:V · '+escapeHtml(window.XLSX.utils.encode_range(range))+' · '+escapeHtml(pageInfo.name)+' '+escapeHtml(pageInfo.orientation)+' · '+pageInfo.scale+'% print scale'+(selected.isPrintArea?' · Saved print area: '+escapeHtml(window.XLSX.utils.encode_range(selected.range)):'')+'</div>';
       html+='<table class="excel-preview-table" style="width:'+initialTableWidth+'px;table-layout:fixed"><colgroup><col style="width:42px">';
       visibleCols.forEach(col=>{html+='<col data-preview-col="'+col.index+'" style="width:'+col.width+'px">';});
       html+='</colgroup><thead><tr><th class="excel-rownum"></th>';
-      visibleCols.forEach(col=>{const label=window.XLSX.utils.encode_col(col.index);html+='<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag the column divider to resize independently of its contents">'+label+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+label+'"></span></th>';});
+      visibleCols.forEach(col=>{const label=col.addressPrefix;html+='<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag the column divider to resize independently of its contents">'+label+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+label+'"></span></th>';});
       html+='</tr></thead><tbody id="excelPreviewTbody"></tbody></table></div></div></div>';
       body.innerHTML=html;
-      const totalPages=Math.max(1,breaks.colBreaks.size+1)*Math.max(1,breaks.rowBreaks.size+1);
-      document.getElementById('previewPageInfo').textContent='A:V full worksheet · '+pageInfo.name+' '+pageInfo.orientation+' · about '+totalPages+' pages'+(selected.isPrintArea?' · print area outline '+window.XLSX.utils.encode_range(selected.range):' · no saved print area found');
-      document.getElementById('previewHint').textContent=sheetName+' · fast preview · row 2 hidden · '+visibleRows.length.toLocaleString()+' visible rows';
-      appendWorkbookRows(75);
+      document.getElementById('previewPageInfo').textContent='A:V worksheet · '+pageInfo.name+' '+pageInfo.orientation+(selected.isPrintArea?' · print area '+window.XLSX.utils.encode_range(selected.range):'');
+      document.getElementById('previewHint').textContent=sheetName+' · rendering first rows… · row 2 hidden';
       const moreButton=document.getElementById('excelLoadMoreBtn');
-      moreButton.addEventListener('click',()=>appendWorkbookRows(150));
+      moreButton.addEventListener('click',()=>{ void appendWorkbookRows(150); });
       attachExcelColumnResizers();
       updatePreviewZoom(activePreviewScale);
+      void appendWorkbookRows(initialRows);
     }
 
-    function appendWorkbookRows(amount) {
-      const state=activePreviewRenderState;
-      const tbody=document.getElementById('excelPreviewTbody');
-      if(!state||!tbody)return;
-      const start=state.renderedRows;
-      const end=Math.min(state.visibleRows.length,start+amount);
-      let html='';
-      for(let i=start;i<end;i++){
-        const rowInfo=state.visibleRows[i], r=rowInfo.index;
-        html+='<tr style="height:'+rowInfo.height+'px"><th class="excel-rownum">'+(r+1)+'</th>';
-        for(let j=0;j<state.visibleCols.length;j++){
-          const colInfo=state.visibleCols[j], c=colInfo.index, key=r+':'+c;
-          if(state.covered.has(key))continue;
-          const cell=colInfo.hidden?null:state.sheet[window.XLSX.utils.encode_cell({r,c})];
-          const value=cell?getExcelCellValue(cell):'';
-          const merge=state.mergeAt.get(key);
-          const rowSpan=merge?merge.rowSpan:1, colSpan=merge?merge.colSpan:1;
-          const classes=['excel-cell'];
-          if(colInfo.width<=18)classes.push('excel-narrow-cell');
-          if(value==='')classes.push('excel-spacer-cell');
-          if(r===state.printTop&&c>=state.printLeft&&c<=state.printRight)classes.push('excel-print-edge-top');
-          if(r===state.printBottom&&c>=state.printLeft&&c<=state.printRight)classes.push('excel-print-edge-bottom');
-          if(c===state.printLeft&&r>=state.printTop&&r<=state.printBottom)classes.push('excel-print-edge-left');
-          if(c===state.printRight&&r>=state.printTop&&r<=state.printBottom)classes.push('excel-print-edge-right');
-          if(state.breaks.rowBreaks.has(r))classes.push('excel-page-break-bottom');
-          if(state.breaks.colBreaks.has(c))classes.push('excel-page-break-right');
-          if(merge)classes.push('excel-merged');
-          const height=merge?merge.height:rowInfo.height;
-          const css=cell&&cell.s?getExcelCellCss(cell):'';
-          const hiddenTitle=colInfo.hidden?' title="Hidden column '+window.XLSX.utils.encode_col(c)+' · retained as a narrow spacer"':'';
-          html+='<td class="'+classes.join(' ')+'"'+hiddenTitle+(rowSpan>1?' rowspan="'+rowSpan+'"':'')+(colSpan>1?' colspan="'+colSpan+'"':'')+' style="height:'+height+'px;'+(css?css+';':'')+'">'+(value===''?'':escapeHtml(value))+'</td>';
-        }
-        html+='</tr>';
-      }
-      if(html)tbody.insertAdjacentHTML('beforeend',html);
-      state.renderedRows=end;
-      const note=document.getElementById('excelLoadMoreWrap');
-      const noteText=document.getElementById('excelLoadMoreText');
-      const button=document.getElementById('excelLoadMoreBtn');
-      if(noteText)noteText.textContent='Showing '+end.toLocaleString()+' of '+state.visibleRows.length.toLocaleString()+' rows';
-      if(button){
-        if(end>=state.visibleRows.length){button.classList.add('hidden');if(noteText)noteText.textContent='All '+end.toLocaleString()+' worksheet rows are loaded';}
-        else{button.classList.remove('hidden');button.textContent='Load next '+Math.min(150,state.visibleRows.length-end)+' rows';}
-      }
-      document.getElementById('previewHint').textContent=state.sheetName+' · '+end.toLocaleString()+' / '+state.visibleRows.length.toLocaleString()+' visible rows · row 2 hidden';
+    async function expandPartialWorkbook(state, remainingRows) {
+      const cache = cachedPreviewWorkbook;
+      if (!cache || cache.id !== String(activePreviewId) || !cache.arrayBuffer) throw new Error('The original workbook data is no longer available. Close and reopen the preview.');
+      const currentRequest = previewRequestNumber;
+      const targetRows = state.renderedRows + remainingRows;
+      const button = document.getElementById('excelLoadMoreBtn');
+      const note = document.getElementById('excelLoadMoreText');
+      if (button) { button.disabled=true; button.textContent='Loading full worksheet…'; }
+      if (note) note.textContent='Preparing the remaining worksheet data in the background…';
+      const fullWorkbook = await readWorkbookOffMainThread(cache.arrayBuffer, 0);
+      if (currentRequest !== previewRequestNumber || activePreviewRenderState !== state) return;
+      cache.workbook = fullWorkbook;
+      cache.full = true;
+      cache.partial = false;
+      activeWorkbook = fullWorkbook;
+      // Rebuild only when the user asks for rows beyond the fast first-250-row preview.
+      renderWorkbookSheet(activePreviewSheetIndex, targetRows);
     }
+
+    async function appendWorkbookRows(amount) {
+      const state=activePreviewRenderState;
+      if(!state || state.appending || state.finished) return;
+      if (state.fullLoadAvailable && state.nextRowIndex > state.parsedThrough) {
+        try { await expandPartialWorkbook(state, amount); }
+        catch (error) {
+          const retryButton=document.getElementById('excelLoadMoreBtn');
+          if(retryButton){retryButton.disabled=false;retryButton.textContent='Retry loading worksheet';}
+          alert(error.message || 'Could not load the remaining worksheet.');
+        }
+        return;
+      }
+      const tbody=document.getElementById('excelPreviewTbody');
+      const button=document.getElementById('excelLoadMoreBtn');
+      const noteText=document.getElementById('excelLoadMoreText');
+      if(!tbody) return;
+      state.appending=true;
+      if(button){button.disabled=true;button.textContent='Loading…';}
+      let added=0;
+      try {
+        while(added<amount && state.nextRowIndex<=Math.min(state.lastUsedRow,state.parsedThrough)) {
+          if(activePreviewRenderState!==state) return;
+          let html='';
+          let batchAdded=0;
+          while(batchAdded<25 && added<amount && state.nextRowIndex<=Math.min(state.lastUsedRow,state.parsedThrough)) {
+            const r=state.nextRowIndex++;
+            if(r===1) continue; // row 2 remains hidden
+            const rowHeight=getExcelRowHeight(state.rowMeta[r]);
+            if(rowHeight<=0) continue;
+            html+='<tr style="height:'+rowHeight+'px"><th class="excel-rownum">'+(r+1)+'</th>';
+            for(let j=0;j<state.visibleCols.length;j++) {
+              const colInfo=state.visibleCols[j], c=colInfo.index, key=r+':'+c;
+              if(state.covered.has(key)) continue;
+              const cell=colInfo.hidden?null:state.sheet[colInfo.addressPrefix+(r+1)];
+              const value=cell?getExcelCellValue(cell):'';
+              const merge=state.mergeAt.get(key);
+              const rowSpan=merge?merge.rowSpan:1, colSpan=merge?merge.colSpan:1;
+              const classes=['excel-cell'];
+              if(colInfo.width<=18) classes.push('excel-narrow-cell');
+              if(value==='') classes.push('excel-spacer-cell');
+              if(r===state.printTop && c>=state.printLeft && c<=state.printRight) classes.push('excel-print-edge-top');
+              if(r===state.printBottom && c>=state.printLeft && c<=state.printRight) classes.push('excel-print-edge-bottom');
+              if(c===state.printLeft && r>=state.printTop && r<=state.printBottom) classes.push('excel-print-edge-left');
+              if(c===state.printRight && r>=state.printTop && r<=state.printBottom) classes.push('excel-print-edge-right');
+              if(state.breaks.rowBreaks.has(r)) classes.push('excel-page-break-bottom');
+              if(state.breaks.colBreaks.has(c)) classes.push('excel-page-break-right');
+              if(merge) classes.push('excel-merged');
+              const height=merge?merge.height:rowHeight;
+              const css=cell&&cell.s?getExcelCellCss(cell):'';
+              const hiddenTitle=colInfo.hidden?' title="Hidden column '+colInfo.addressPrefix+' · retained as a narrow spacer"':'';
+              html+='<td class="'+classes.join(' ')+'"'+hiddenTitle+(rowSpan>1?' rowspan="'+rowSpan+'"':'')+(colSpan>1?' colspan="'+colSpan+'"':'')+' style="height:'+height+'px;'+(css?css+';':'')+'">'+(value===''?'':escapeHtml(value))+'</td>';
+            }
+            html+='</tr>';
+            batchAdded++;
+            added++;
+          }
+          if(html) tbody.insertAdjacentHTML('beforeend',html);
+          state.renderedRows+=batchAdded;
+          if(batchAdded) await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
+      } finally {
+        if(activePreviewRenderState===state) {
+          state.appending=false;
+          const reachedParsedEnd=state.nextRowIndex>state.parsedThrough;
+          state.finished=state.nextRowIndex>state.lastUsedRow && !state.fullLoadAvailable;
+          if(noteText) noteText.textContent=state.finished
+            ? 'All '+state.renderedRows.toLocaleString()+' visible worksheet rows are loaded'
+            : reachedParsedEnd && state.fullLoadAvailable
+              ? 'Fast preview loaded. The remaining worksheet is ready when requested.'
+              : 'Showing '+state.renderedRows.toLocaleString()+' rows · load more when needed';
+          if(button) {
+            if(state.finished) button.classList.add('hidden');
+            else {button.classList.remove('hidden');button.disabled=false;button.textContent=reachedParsedEnd && state.fullLoadAvailable ? 'Load remaining worksheet' : 'Load next 150 rows';}
+          }
+          document.getElementById('previewHint').textContent=state.sheetName+' · '+state.renderedRows.toLocaleString()+' rows rendered · row 2 hidden';
+        }
+      }
+    }
+
     function attachExcelColumnResizers() {
       const table = document.querySelector('.excel-preview-table');
       if (!table) return;
