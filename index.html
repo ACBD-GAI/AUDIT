@@ -44,7 +44,7 @@
 
     .auth-links{display:flex;justify-content:flex-end;margin-top:12px}.text-link{border:0;background:transparent;color:var(--teal);font-size:12px;font-weight:750;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.password-overlay{position:fixed;inset:0;z-index:1100;background:rgba(11,23,34,.68);display:flex;align-items:center;justify-content:center;padding:18px}.password-overlay.hidden{display:none!important}.password-dialog{width:min(460px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);overflow:hidden}.password-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line)}.password-dialog-head h2{font-size:19px;margin:6px 0}.password-dialog-body{padding:22px}
     .excel-preview-table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:0;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{box-sizing:border-box;border-right:1px solid #d9e0e5;border-bottom:1px solid #d9e0e5;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;overflow-wrap:normal;vertical-align:middle;text-align:left}.excel-preview-table td.excel-narrow-cell{padding-left:0;padding-right:0}.excel-preview-table thead th{min-width:0;width:auto;padding:3px 2px}.excel-preview-table .excel-rownum{min-width:42px;width:42px;padding:2px 4px}.excel-preview-table tbody td{background:#fff}.excel-preview-table td.excel-spacer-cell{padding:0;overflow:hidden}
-    .excel-preview-table th.excel-colhead{position:relative;user-select:none}.excel-col-resizer{position:absolute;right:-2px;top:0;width:9px;height:100%;cursor:col-resize;z-index:9;touch-action:none}.excel-col-resizer:hover,.excel-col-resizer.dragging{background:#0b8f80aa}.excel-preview-table th.excel-colhead{padding-right:8px}.excel-preview-note{display:flex;align-items:center;justify-content:space-between;gap:12px}.excel-load-more{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
+    .excel-preview-table th.excel-colhead{position:sticky;top:0;z-index:20;overflow:visible;user-select:none;padding-right:2px}.excel-col-resizer{position:absolute;right:-6px;top:-1px;bottom:-1px;width:13px;cursor:col-resize;z-index:40;touch-action:none;background:transparent}.excel-col-resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent}.excel-col-resizer:hover::after,.excel-col-resizer.dragging::after{background:#087f70}.excel-preview-table thead th.excel-rownum{position:sticky;top:0;left:0;z-index:50}.excel-preview-table tbody tr:first-child>td,.excel-preview-table tbody tr:first-child>th{position:sticky;top:22px;z-index:6;background:#fff}.excel-preview-table tbody tr:first-child>.excel-rownum{top:22px;left:0;z-index:12;background:#edf1f4}.excel-preview-note{display:flex;align-items:center;justify-content:space-between;gap:12px}.excel-load-more{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
     @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.dashboardhead{align-items:flex-start}.authwrap{min-height:calc(100vh - 100px)}}
     @media(max-width:560px){.shell{padding:0 15px}.topbar{height:62px}.main{padding:25px 0 42px}.authcard{padding:25px 20px;border-radius:16px}.dashboardhead{display:block}.userchip{margin-top:15px;max-width:100%;width:max-content}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat small{font-size:9px}.stat strong{font-size:21px}.panel{padding:16px}.tab{padding-left:8px;padding-right:8px;font-size:11px}.topright .onlinewrap{display:none}.h1{font-size:28px}}
   </style>
@@ -962,10 +962,12 @@
       const printRight = Math.min(range.e.c, printRange.e.c);
       let html = '<div class="excel-preview-viewport"><div id="excelPreviewZoom" class="excel-preview-zoom" style="zoom:'+activePreviewScale+'"><div class="excel-page-canvas">';
       html += '<div class="excel-page-caption">Worksheet view: A:V · '+escapeHtml(window.XLSX.utils.encode_range(range))+' · '+escapeHtml(pageInfo.name)+' '+escapeHtml(pageInfo.orientation)+' · '+pageInfo.scale+'% print scale'+(selected.isPrintArea?' · Saved print area: '+escapeHtml(window.XLSX.utils.encode_range(selected.range)):'')+'</div>';
-      html += '<table class="excel-preview-table"><colgroup><col style="width:42px">';
+      // Explicit table width + fixed layout keep column sizing independent of header or cell text.
+      const initialTableWidth = 42 + visibleCols.reduce((sum, col) => sum + col.width, 0);
+      html += '<table class="excel-preview-table" style="width:'+initialTableWidth+'px;table-layout:fixed"><colgroup><col style="width:42px">';
       visibleCols.forEach(col => { html += '<col data-preview-col="'+col.index+'" style="width:'+col.width+'px">'; });
       html += '</colgroup><thead><tr><th class="excel-rownum"></th>';
-      visibleCols.forEach(col => { html += '<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag right edge to resize this column">'+window.XLSX.utils.encode_col(col.index)+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+window.XLSX.utils.encode_col(col.index)+'"></span></th>'; });
+      visibleCols.forEach(col => { html += '<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag the column divider to resize independently of its contents">'+window.XLSX.utils.encode_col(col.index)+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+window.XLSX.utils.encode_col(col.index)+'"></span></th>'; });
       html += '</tr></thead><tbody>';
       const colPosition = new Map(visibleCols.map((col,index)=>[col.index,index]));
       const rowPosition = new Map(visibleRows.map((row,index)=>[row.index,index]));
@@ -1013,7 +1015,7 @@
         const note = document.createElement('div');
         note.className = 'excel-preview-note';
         const message = document.createElement('span');
-        message.textContent = 'Fast preview: showing ' + visibleRows.length.toLocaleString() + ' rows. Drag any column header’s right edge to resize it; load more rows when needed.';
+        message.textContent = 'Fast preview: showing ' + visibleRows.length.toLocaleString() + ' rows. Drag any vertical column divider to resize it independently of its text; the column headings and first worksheet row stay frozen while scrolling.';
         const more = document.createElement('button');
         more.type = 'button';
         more.className = 'excel-load-more';
@@ -1030,36 +1032,41 @@
     function attachExcelColumnResizers() {
       const table = document.querySelector('.excel-preview-table');
       if (!table) return;
-      const viewport = table.closest('.excel-preview-viewport');
       const colByIndex = new Map(Array.from(table.querySelectorAll('col[data-preview-col]')).map(col => [Number(col.dataset.previewCol), col]));
       table.querySelectorAll('[data-resize-col]').forEach(handle => {
         handle.addEventListener('pointerdown', event => {
           event.preventDefault();
           event.stopPropagation();
-          const index = Number(handle.dataset.resizeCol);
-          const col = colByIndex.get(index);
-          const head = handle.closest('th');
-          if (!col || !head) return;
+          const col = colByIndex.get(Number(handle.dataset.resizeCol));
+          if (!col) return;
+          const pointerId = event.pointerId;
           const startX = event.clientX;
-          const startWidth = head.getBoundingClientRect().width;
+          const startWidth = parseFloat(col.style.width) || 80;
+          const startTableWidth = parseFloat(table.style.width) || table.getBoundingClientRect().width / activePreviewScale;
           handle.classList.add('dragging');
-          handle.setPointerCapture?.(event.pointerId);
+          try { handle.setPointerCapture(pointerId); } catch (_) { /* document listeners still handle the drag */ }
           const move = moveEvent => {
-            const width = Math.max(4, Math.min(700, startWidth + moveEvent.clientX - startX));
+            if (moveEvent.pointerId !== pointerId) return;
+            // Convert screen pixels back to the table's unzoomed CSS pixels.
+            const delta = (moveEvent.clientX - startX) / activePreviewScale;
+            const width = Math.max(4, Math.min(900, startWidth + delta));
+            const appliedDelta = width - startWidth;
             col.style.width = width + 'px';
+            // Keep the table width in sync so the fixed-layout column width is honored.
+            table.style.width = Math.max(42 + 22 * 4, startTableWidth + appliedDelta) + 'px';
           };
-          const finish = () => {
+          const finish = finishEvent => {
+            if (finishEvent && finishEvent.pointerId !== undefined && finishEvent.pointerId !== pointerId) return;
             handle.classList.remove('dragging');
-            handle.removeEventListener('pointermove', move);
-            handle.removeEventListener('pointerup', finish);
-            handle.removeEventListener('pointercancel', finish);
+            document.removeEventListener('pointermove', move);
+            document.removeEventListener('pointerup', finish);
+            document.removeEventListener('pointercancel', finish);
           };
-          handle.addEventListener('pointermove', move);
-          handle.addEventListener('pointerup', finish, { once:true });
-          handle.addEventListener('pointercancel', finish, { once:true });
+          document.addEventListener('pointermove', move, { passive:false });
+          document.addEventListener('pointerup', finish);
+          document.addEventListener('pointercancel', finish);
         });
       });
-      if (viewport) viewport.style.cursor = '';
     }
 
     async function reviewAction(id, decision) {
