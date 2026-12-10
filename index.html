@@ -7,8 +7,8 @@
   <title>DOCFLOW | Document Approval Portal</title>
   <style>
     :root{--ink:#182230;--muted:#687587;--line:#e6ebf0;--bg:#f4f7f9;--white:#fff;--teal:#087f70;--teal2:#0e9a86;--teal-soft:#e8f6f3;--red:#c2413b;--red-soft:#fff0ee;--amber:#9a6700;--amber-soft:#fff6df;--green:#16794c;--green-soft:#eaf7ef;--shadow:0 16px 50px rgba(21,38,56,.08)}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.shell{max-width:1180px;margin:auto;padding:0 24px}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center}.topinner{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em}.brandmark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#0b806f,#15a58f);display:grid;place-items:center;color:white;font-size:17px;box-shadow:0 6px 15px #0b806f30}.brand small{display:block;color:#84909d;font-size:9px;font-weight:700;letter-spacing:.2em;margin-top:2px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.online{width:7px;height:7px;border-radius:50%;background:#19a66f;display:inline-block;margin-right:6px}.main{padding:34px 0 60px}.hero{margin:0 0 24px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:800}.h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:8px 0 7px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.authwrap{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:30px 0}.authcard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);width:min(100%,480px);padding:34px}.authcard h1{font-size:26px;letter-spacing:-.035em;margin:0 0 8px}.authcard .sub{margin-bottom:24px}.modebar{display:grid;grid-template-columns:1fr 1fr;background:#f1f4f6;border-radius:12px;padding:4px;margin-bottom:24px}.modebar button{border:0;background:transparent;color:#687587;padding:10px;border-radius:9px;font-size:13px;font-weight:700}.modebar button.active{background:#fff;color:var(--teal);box-shadow:0 2px 8px #10203012}.field{margin:0 0 15px}.field label{display:block;color:#3b4858;font-size:12px;font-weight:700;margin-bottom:7px}.field input,.field textarea{display:block;width:100%;border:1px solid #dce3e9;background:#fff;border-radius:10px;padding:12px 13px;color:var(--ink);outline:none;transition:.15s}.field input:focus,.field textarea:focus{border-color:#39a897;box-shadow:0 0 0 3px #0e9a8619}.field textarea{min-height:82px;resize:vertical}.otpinput{font-size:25px!important;letter-spacing:.45em;text-align:center;font-weight:800}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s}.btn:active{transform:translateY(1px)}.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#066e62}.btn-soft{background:var(--teal-soft);color:var(--teal)}.btn-line{background:#fff;border:1px solid var(--line);color:#465363}.btn-danger{background:var(--red-soft);color:var(--red)}.btn-success{background:var(--green-soft);color:var(--green)}.btn-block{width:100%}.btn:disabled{opacity:.55;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}.notice{padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.5;margin:0 0 16px}.notice.error{background:var(--red-soft);color:#9d302a}.notice.info{background:#eef5fb;color:#385c7c}.notice.success{background:var(--green-soft);color:#176b45}.authfoot{text-align:center;color:#95a0ac;font-size:11px;margin-top:22px}.dashboardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}.userchip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px}.avatar{width:34px;height:34px;border-radius:11px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:800}.userchip strong{display:block;font-size:12px}.userchip small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:5px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #1b2b3c06}.panel h2{font-size:16px;margin:0 0 6px;letter-spacing:-.02em}.panelintro{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 18px}.uploadzone{border:1.5px dashed #b9d4cf;border-radius:13px;background:#f8fcfb;padding:18px;text-align:center;cursor:pointer}.uploadzone:hover{border-color:var(--teal);background:#f1faf8}.uploadicon{width:42px;height:42px;border-radius:13px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:20px;margin:0 auto 9px}.uploadzone strong{font-size:12px;display:block}.uploadzone span{font-size:11px;color:var(--muted);display:block;margin-top:5px}.filepicked{font-size:11px;color:var(--teal);font-weight:700;margin-top:10px;word-break:break-all}.tabrow{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:16px}.tab{border:0;background:transparent;padding:10px 13px 12px;font-size:12px;font-weight:750;color:#788494;border-bottom:2px solid transparent;margin-bottom:-1px}.tab.active{color:var(--teal);border-bottom-color:var(--teal)}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.listhead h2{margin:0}.count{font-size:11px;color:var(--muted);background:#f1f4f6;border-radius:99px;padding:4px 8px}.doclist{display:grid;gap:11px}.doccard{border:1px solid var(--line);border-radius:13px;padding:15px}.doctop{display:flex;gap:11px;align-items:flex-start}.fileicon{width:38px;height:40px;border-radius:9px;background:#f0f3f5;color:#657487;display:grid;place-items:center;font-size:11px;font-weight:850;flex:none;text-transform:uppercase}.docmain{min-width:0;flex:1}.docname{font-size:13px;font-weight:800;overflow-wrap:anywhere;margin:1px 0 4px}.docmeta{font-size:10px;color:var(--muted);line-height:1.55}.status{font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;border-radius:99px;padding:5px 8px;white-space:nowrap}.status.pending,.status.uploading{background:var(--amber-soft);color:var(--amber)}.status.approved{background:var(--green-soft);color:var(--green)}.status.rejected{background:var(--red-soft);color:var(--red)}.docnote{font-size:11px;color:#5d6978;margin:11px 0 0;line-height:1.5;background:#f7f9fa;padding:9px 10px;border-radius:8px}.docactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.docactions .btn{padding:8px 11px;font-size:11px}.reviewcomment{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:11px;min-height:54px;resize:vertical;margin-top:11px;outline:none}.reviewcomment:focus{border-color:#39a897}.empty{border:1px dashed #d9e0e6;border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty b{display:block;color:#526071;font-size:13px;margin-bottom:4px}.mutedsmall{color:var(--muted);font-size:10px}.progress{height:5px;background:#edf1f3;border-radius:99px;overflow:hidden;margin-top:9px}.progress>span{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}.spinner{width:14px;height:14px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.footer{text-align:center;color:#98a2ad;font-size:10px;margin-top:35px}.divider{height:1px;background:var(--line);margin:16px 0}.pill{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}.dot{width:6px;height:6px;border-radius:50%;background:#0b9c72}.mobileonly{display:none}
-    .preview-overlay{position:fixed;inset:0;z-index:1000;background:rgba(11,23,34,.72);display:flex;align-items:center;justify-content:center;padding:20px}.preview-overlay.hidden{display:none!important}.preview-dialog{width:min(1360px,100%);height:min(920px,calc(100vh - 40px));background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}.preview-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;border-bottom:1px solid var(--line);background:#fff}.preview-heading{min-width:0}.preview-heading h2{font-size:17px;letter-spacing:-.02em;margin:4px 0 3px;overflow-wrap:anywhere}.preview-meta{font-size:11px;color:var(--muted);margin:0}.preview-header-actions{display:flex;align-items:center;gap:8px;flex:none}.preview-header-actions .btn{white-space:nowrap}.preview-close{width:38px;height:38px;padding:0;font-size:16px}.preview-toolbar{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:#f7f9fa;border-bottom:1px solid var(--line);font-size:11px;color:#5f6c7b}.preview-readonly{font-size:9px;letter-spacing:.12em;font-weight:850;color:#718091;background:#e9eef1;border-radius:99px;padding:5px 8px;white-space:nowrap}.preview-tabs{display:flex;gap:5px;overflow:auto;padding:8px 12px 0;background:#f7f9fa;border-bottom:1px solid var(--line);flex:none}.preview-tabs.hidden{display:none}.sheet-tab{border:1px solid transparent;border-bottom:0;background:transparent;color:#687587;padding:9px 13px;border-radius:8px 8px 0 0;font-size:11px;font-weight:750;white-space:nowrap}.sheet-tab.active{background:#fff;border-color:var(--line);color:var(--teal)}.preview-body{flex:1;min-height:0;overflow:auto;background:#f2f5f7;position:relative}.preview-loading,.preview-message{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;color:var(--muted);font-size:13px}.preview-message strong{font-size:15px;color:var(--ink)}.preview-message p{max-width:560px;line-height:1.6;margin:0}.preview-spinner{border-color:#d9e4e8;border-top-color:var(--teal)}.preview-frame{display:block;width:100%;height:100%;min-height:560px;border:0;background:#fff}.preview-image-wrap{height:100%;min-height:400px;display:grid;place-items:center;padding:20px;overflow:auto}.preview-image{display:block;max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 4px 22px #10203016}.preview-text{margin:0;padding:22px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#263342;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100%;}.excel-preview-wrap{height:100%;overflow:auto;background:#fff}.excel-preview-table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{border-right:1px solid #e4e9ed;border-bottom:1px solid #e4e9ed;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;vertical-align:middle;text-align:left}.excel-preview-table thead th{position:sticky;top:0;z-index:3;background:#edf2f4;color:#526171;text-align:center;font-weight:800;white-space:nowrap;min-width:0}.excel-preview-table .excel-rownum{position:sticky;left:0;z-index:2;min-width:48px;width:48px;background:#f3f6f7;color:#718091;text-align:right;font-weight:700}.excel-preview-table thead .excel-rownum{z-index:4;left:0}.excel-preview-table tbody tr:nth-child(even) td{background:#fbfcfd}.excel-preview-table tbody td:first-of-type{border-left:0}.excel-preview-note{padding:9px 13px;background:#fff8e5;color:#85611b;border-bottom:1px solid #f0dfb4;font-size:11px;line-height:1.5}.preview-footer{padding:9px 16px;border-top:1px solid var(--line);font-size:10px;color:#84909d;text-align:center;background:#fff}@media(max-width:700px){.preview-overlay{padding:0}.preview-dialog{width:100%;height:100%;max-height:100%;border-radius:0}.preview-header{align-items:flex-start;padding:14px}.preview-header-actions{gap:5px}.preview-header-actions .btn{font-size:10px;padding:9px}.preview-heading h2{font-size:14px}.preview-meta{max-width:48vw}.preview-frame{min-height:420px}.preview-footer{font-size:9px}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.shell{max-width:1180px;margin:auto;padding:0 24px}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center}.topinner{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em}.brandmark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#0b806f,#15a58f);display:grid;place-items:center;color:white;font-size:17px;box-shadow:0 6px 15px #0b806f30}.brand small{display:block;color:#84909d;font-size:9px;font-weight:700;letter-spacing:.2em;margin-top:2px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.online{width:7px;height:7px;border-radius:50%;background:#19a66f;display:inline-block;margin-right:6px}.main{padding:34px 0 60px}.hero{margin:0 0 24px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:800}.h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:8px 0 7px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.authwrap{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:30px 0}.startup-wrap{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:30px 0}.startup-card{width:min(100%,420px);padding:34px 28px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.startup-mark{width:48px;height:48px;margin:0 auto 16px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#0b806f,#15a58f);color:#fff;font-size:22px;font-weight:850;box-shadow:0 6px 15px #0b806f30}.startup-spinner{width:25px;height:25px;border:3px solid #dce9e6;border-top-color:var(--teal);border-radius:50%;display:inline-block;animation:spin .8s linear infinite;margin:18px 0 8px}.startup-title{font-size:16px;font-weight:800;margin:0 0 6px}.startup-text{font-size:12px;line-height:1.55;color:var(--muted);margin:0}.startup-actions{display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap}.authcard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);width:min(100%,480px);padding:34px}.authcard h1{font-size:26px;letter-spacing:-.035em;margin:0 0 8px}.authcard .sub{margin-bottom:24px}.modebar{display:grid;grid-template-columns:1fr 1fr;background:#f1f4f6;border-radius:12px;padding:4px;margin-bottom:24px}.modebar button{border:0;background:transparent;color:#687587;padding:10px;border-radius:9px;font-size:13px;font-weight:700}.modebar button.active{background:#fff;color:var(--teal);box-shadow:0 2px 8px #10203012}.field{margin:0 0 15px}.field label{display:block;color:#3b4858;font-size:12px;font-weight:700;margin-bottom:7px}.field input,.field textarea{display:block;width:100%;border:1px solid #dce3e9;background:#fff;border-radius:10px;padding:12px 13px;color:var(--ink);outline:none;transition:.15s}.field input:focus,.field textarea:focus{border-color:#39a897;box-shadow:0 0 0 3px #0e9a8619}.field textarea{min-height:82px;resize:vertical}.otpinput{font-size:25px!important;letter-spacing:.45em;text-align:center;font-weight:800}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s}.btn:active{transform:translateY(1px)}.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#066e62}.btn-soft{background:var(--teal-soft);color:var(--teal)}.btn-line{background:#fff;border:1px solid var(--line);color:#465363}.btn-danger{background:var(--red-soft);color:var(--red)}.btn-success{background:var(--green-soft);color:var(--green)}.btn-block{width:100%}.btn:disabled{opacity:.55;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}.notice{padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.5;margin:0 0 16px}.notice.error{background:var(--red-soft);color:#9d302a}.notice.info{background:#eef5fb;color:#385c7c}.notice.success{background:var(--green-soft);color:#176b45}.authfoot{text-align:center;color:#95a0ac;font-size:11px;margin-top:22px}.dashboardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}.userchip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px}.avatar{width:34px;height:34px;border-radius:11px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:800}.userchip strong{display:block;font-size:12px}.userchip small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:5px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #1b2b3c06}.panel h2{font-size:16px;margin:0 0 6px;letter-spacing:-.02em}.panelintro{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 18px}.uploadzone{border:1.5px dashed #b9d4cf;border-radius:13px;background:#f8fcfb;padding:18px;text-align:center;cursor:pointer}.uploadzone:hover{border-color:var(--teal);background:#f1faf8}.uploadicon{width:42px;height:42px;border-radius:13px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:20px;margin:0 auto 9px}.uploadzone strong{font-size:12px;display:block}.uploadzone span{font-size:11px;color:var(--muted);display:block;margin-top:5px}.filepicked{font-size:11px;color:var(--teal);font-weight:700;margin-top:10px;word-break:break-all}.tabrow{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:16px}.tab{border:0;background:transparent;padding:10px 13px 12px;font-size:12px;font-weight:750;color:#788494;border-bottom:2px solid transparent;margin-bottom:-1px}.tab.active{color:var(--teal);border-bottom-color:var(--teal)}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.listhead h2{margin:0}.count{font-size:11px;color:var(--muted);background:#f1f4f6;border-radius:99px;padding:4px 8px}.doclist{display:grid;gap:11px}.doccard{border:1px solid var(--line);border-radius:13px;padding:15px}.doctop{display:flex;gap:11px;align-items:flex-start}.fileicon{width:38px;height:40px;border-radius:9px;background:#f0f3f5;color:#657487;display:grid;place-items:center;font-size:11px;font-weight:850;flex:none;text-transform:uppercase}.docmain{min-width:0;flex:1}.docname{font-size:13px;font-weight:800;overflow-wrap:anywhere;margin:1px 0 4px}.docmeta{font-size:10px;color:var(--muted);line-height:1.55}.status{font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;border-radius:99px;padding:5px 8px;white-space:nowrap}.status.pending,.status.uploading{background:var(--amber-soft);color:var(--amber)}.status.approved{background:var(--green-soft);color:var(--green)}.status.rejected{background:var(--red-soft);color:var(--red)}.docnote{font-size:11px;color:#5d6978;margin:11px 0 0;line-height:1.5;background:#f7f9fa;padding:9px 10px;border-radius:8px}.docactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.docactions .btn{padding:8px 11px;font-size:11px}.reviewcomment{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:11px;min-height:54px;resize:vertical;margin-top:11px;outline:none}.reviewcomment:focus{border-color:#39a897}.empty{border:1px dashed #d9e0e6;border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty b{display:block;color:#526071;font-size:13px;margin-bottom:4px}.mutedsmall{color:var(--muted);font-size:10px}.progress{height:5px;background:#edf1f3;border-radius:99px;overflow:hidden;margin-top:9px}.progress>span{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}.spinner{width:14px;height:14px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.footer{text-align:center;color:#98a2ad;font-size:10px;margin-top:35px}.divider{height:1px;background:var(--line);margin:16px 0}.pill{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}.dot{width:6px;height:6px;border-radius:50%;background:#0b9c72}.mobileonly{display:none}
+    .preview-overlay{position:fixed;inset:0;z-index:1000;background:rgba(11,23,34,.72);display:flex;align-items:center;justify-content:center;padding:20px}.preview-overlay.hidden{display:none!important}.preview-dialog{width:min(1360px,100%);height:min(920px,calc(100vh - 40px));background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}.preview-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;border-bottom:1px solid var(--line);background:#fff}.preview-heading{min-width:0}.preview-heading h2{font-size:17px;letter-spacing:-.02em;margin:4px 0 3px;overflow-wrap:anywhere}.preview-meta{font-size:11px;color:var(--muted);margin:0}.preview-header-actions{display:flex;align-items:center;gap:8px;flex:none}.preview-header-actions .btn{white-space:nowrap}.preview-close{width:38px;height:38px;padding:0;font-size:16px}.preview-toolbar{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:#f7f9fa;border-bottom:1px solid var(--line);font-size:11px;color:#5f6c7b}.preview-readonly{font-size:9px;letter-spacing:.12em;font-weight:850;color:#718091;background:#e9eef1;border-radius:99px;padding:5px 8px;white-space:nowrap}.preview-tabs{display:flex;gap:5px;overflow:auto;padding:8px 12px 0;background:#f7f9fa;border-bottom:1px solid var(--line);flex:none}.preview-tabs.hidden{display:none}.sheet-tab{border:1px solid transparent;border-bottom:0;background:transparent;color:#687587;padding:9px 13px;border-radius:8px 8px 0 0;font-size:11px;font-weight:750;white-space:nowrap}.sheet-tab.active{background:#fff;border-color:var(--line);color:var(--teal)}.preview-body{flex:1;min-height:0;overflow:auto;background:#f2f5f7;position:relative}.preview-loading,.preview-message{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;color:var(--muted);font-size:13px}.preview-message strong{font-size:15px;color:var(--ink)}.preview-message p{max-width:560px;line-height:1.6;margin:0}.preview-spinner{border-color:#d9e4e8;border-top-color:var(--teal)}.preview-frame{display:block;width:100%;height:100%;min-height:560px;border:0;background:#fff}.preview-image-wrap{height:100%;min-height:400px;display:grid;place-items:center;padding:20px;overflow:auto}.preview-image{display:block;max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 4px 22px #10203016}.preview-text{margin:0;padding:22px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#263342;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100%;}.excel-preview-wrap{height:100%;overflow:auto;background:#fff}.excel-preview-table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{border-right:1px solid #e4e9ed;border-bottom:1px solid #e4e9ed;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;vertical-align:middle;text-align:left}.excel-preview-table thead th{background:#edf2f4;color:#526171;text-align:center;font-weight:800;white-space:nowrap;min-width:0}.excel-preview-table .excel-rownum{min-width:48px;width:48px;background:#f3f6f7;color:#718091;text-align:right;font-weight:700}.excel-preview-table tbody tr:nth-child(even) td{background:#fbfcfd}.excel-preview-table tbody td:first-of-type{border-left:0}.excel-preview-note{padding:9px 13px;background:#fff8e5;color:#85611b;border-bottom:1px solid #f0dfb4;font-size:11px;line-height:1.5}.preview-footer{padding:9px 16px;border-top:1px solid var(--line);font-size:10px;color:#84909d;text-align:center;background:#fff}@media(max-width:700px){.preview-overlay{padding:0}.preview-dialog{width:100%;height:100%;max-height:100%;border-radius:0}.preview-header{align-items:flex-start;padding:14px}.preview-header-actions{gap:5px}.preview-header-actions .btn{font-size:10px;padding:9px}.preview-heading h2{font-size:14px}.preview-meta{max-width:48vw}.preview-frame{min-height:420px}.preview-footer{font-size:9px}}
 
     /* Excel-like read-only page layout preview. Dimensions are driven by workbook metadata. */
     .preview-spreadsheet-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#eef2f5;border-bottom:1px solid #d8e0e7;flex:none}
@@ -27,8 +27,8 @@
     .excel-page-caption{padding:6px 9px;background:#f8fafc;border-bottom:1px solid #dce3e9;color:#758291;font:10px/1.3 Arial,sans-serif;white-space:nowrap}
     .excel-preview-table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:0;background:#fff;color:#111;font:11pt Calibri,Arial,sans-serif}
     .excel-preview-table th,.excel-preview-table td{box-sizing:border-box;border:1px solid #d6dbe1;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:clip;vertical-align:bottom;text-align:left;font-weight:400}
-    .excel-preview-table th.excel-colhead,.excel-preview-table th.excel-rownum{position:sticky;z-index:4;background:#edf1f4;color:#526171;text-align:center;font:10px/1.2 Arial,sans-serif;padding:2px 3px;border:1px solid #cfd7de;height:22px;min-width:0;white-space:nowrap}
-    .excel-preview-table th.excel-rownum{position:sticky;left:0;z-index:5;width:42px;min-width:42px;max-width:42px;text-align:right;padding-right:6px}
+    .excel-preview-table th.excel-colhead,.excel-preview-table th.excel-rownum{background:#edf1f4;color:#526171;text-align:center;font:10px/1.2 Arial,sans-serif;padding:2px 3px;border:1px solid #cfd7de;height:22px;min-width:0;white-space:nowrap}
+    .excel-preview-table th.excel-rownum{width:42px;min-width:42px;max-width:42px;text-align:right;padding-right:6px}
     .excel-preview-table thead th.excel-rownum{left:0;z-index:7}
     .excel-preview-table td.excel-cell{min-width:0;max-width:none}
     .excel-preview-table td.excel-print-edge-top{border-top:2px solid #2673c8!important}
@@ -44,9 +44,19 @@
 
     .auth-links{display:flex;justify-content:flex-end;margin-top:12px}.text-link{border:0;background:transparent;color:var(--teal);font-size:12px;font-weight:750;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.password-overlay{position:fixed;inset:0;z-index:1100;background:rgba(11,23,34,.68);display:flex;align-items:center;justify-content:center;padding:18px}.password-overlay.hidden{display:none!important}.password-dialog{width:min(460px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);overflow:hidden}.password-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line)}.password-dialog-head h2{font-size:19px;margin:6px 0}.password-dialog-body{padding:22px}
     .excel-preview-table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:0;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{box-sizing:border-box;border-right:1px solid #d9e0e5;border-bottom:1px solid #d9e0e5;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;overflow-wrap:normal;vertical-align:middle;text-align:left}.excel-preview-table td.excel-narrow-cell{padding-left:0;padding-right:0}.excel-preview-table thead th{min-width:0;width:auto;padding:3px 2px}.excel-preview-table .excel-rownum{min-width:42px;width:42px;padding:2px 4px}.excel-preview-table tbody td{background:#fff}.excel-preview-table td.excel-spacer-cell{padding:0;overflow:hidden}
-    .excel-preview-table th.excel-colhead{position:sticky;top:0;z-index:20;overflow:visible;user-select:none;padding-right:2px}.excel-col-resizer{position:absolute;right:-6px;top:-1px;bottom:-1px;width:13px;cursor:col-resize;z-index:40;touch-action:none;background:transparent}.excel-col-resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent}.excel-col-resizer:hover::after,.excel-col-resizer.dragging::after{background:#087f70}.excel-preview-table thead th.excel-rownum{position:sticky;top:0;left:0;z-index:50}.excel-preview-table tbody tr:first-child>td,.excel-preview-table tbody tr:first-child>th{position:sticky;top:22px;z-index:6;background:#fff}.excel-preview-table tbody tr:first-child>.excel-rownum{top:22px;left:0;z-index:12;background:#edf1f4}.excel-preview-note{display:flex;align-items:center;justify-content:space-between;gap:12px}.excel-load-more{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
+    .excel-preview-table th.excel-colhead{overflow:visible;user-select:none;padding-right:2px}.excel-col-resizer{position:absolute;right:-6px;top:-1px;bottom:-1px;width:13px;cursor:col-resize;z-index:40;touch-action:none;background:transparent}.excel-col-resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent}.excel-col-resizer:hover::after,.excel-col-resizer.dragging::after{background:#087f70}.excel-preview-table tbody tr:first-child>td,.excel-preview-table tbody tr:first-child>th{background:#fff}.excel-preview-table tbody tr:first-child>.excel-rownum{background:#edf1f4}.excel-preview-note{display:flex;align-items:center;justify-content:space-between;gap:12px}.excel-load-more{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
     @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.dashboardhead{align-items:flex-start}.authwrap{min-height:calc(100vh - 100px)}}
     @media(max-width:560px){.shell{padding:0 15px}.topbar{height:62px}.main{padding:25px 0 42px}.authcard{padding:25px 20px;border-radius:16px}.dashboardhead{display:block}.userchip{margin-top:15px;max-width:100%;width:max-content}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat small{font-size:9px}.stat strong{font-size:21px}.panel{padding:16px}.tab{padding-left:8px;padding-right:8px;font-size:11px}.topright .onlinewrap{display:none}.h1{font-size:28px}}
+
+    /* DOCFLOW preview: worksheet headings and row numbers scroll normally; nothing is frozen. */
+    .excel-preview-table thead th{position:static!important;top:auto!important;left:auto!important;z-index:auto!important}
+    .excel-preview-table th.excel-colhead{position:relative!important;top:auto!important;left:auto!important;z-index:1!important}
+    .excel-preview-table th.excel-rownum,.excel-preview-table tbody tr:first-child>td,.excel-preview-table tbody tr:first-child>th{position:static!important;top:auto!important;left:auto!important;z-index:auto!important}
+    .excel-preview-table tbody tr:first-child>td{background:#fff}
+    .excel-preview-table tbody tr:first-child>.excel-rownum{background:#f3f6f7}
+    .excel-load-more-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;background:#fff8e5;border-bottom:1px solid #f0dfb4;color:#85611b;font:10px/1.4 Arial,sans-serif}
+    .excel-load-more-wrap button{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
+    .sender-preview-notice{font-size:11px;line-height:1.5;color:#526071;background:#f1f6f8;border:1px solid #dbe5ea;border-radius:9px;padding:9px 11px;margin-top:10px}
   </style>
 </head>
 <body>
@@ -58,7 +68,20 @@
   </header>
 
   <main class="shell main">
-    <section id="authView" class="authwrap">
+    <section id="startupView" class="startup-wrap" aria-live="polite">
+      <div class="startup-card">
+        <div class="startup-mark">D</div>
+        <div class="eyebrow">DOCFLOW SECURE WORKSPACE</div>
+        <span class="startup-spinner" aria-hidden="true"></span>
+        <h2 class="startup-title" id="startupTitle">Starting DOCFLOW…</h2>
+        <p class="startup-text" id="startupMessage">Checking your saved sign-in and preparing your workspace.</p>
+        <div class="startup-actions hidden" id="startupActions">
+          <button class="btn btn-primary" type="button" onclick="initializeApp()">Retry</button>
+          <button class="btn btn-line" type="button" onclick="discardSavedSessionAndShowAuth()">Sign in instead</button>
+        </div>
+      </div>
+    </section>
+    <section id="authView" class="authwrap hidden">
       <div class="authcard">
         <div class="eyebrow">Employee workspace</div>
         <h1 id="authTitle">Welcome to DOCFLOW</h1>
@@ -209,7 +232,8 @@
     let activeWorkbook = null;
     let activePreviewScale = 1;
     let activePreviewSheetIndex = 0;
-    let activePreviewRowsLimit = 150;
+    let activePreviewRenderState = null;
+    let activePreviewIsSender = false;
     let previewRequestNumber = 0;
 
     async function apiCall(action, payload = {}) {
@@ -460,6 +484,7 @@
       const data=await apiCall('getDashboard',{token:sessionToken});
       currentUser=data.user;
       dashboardData={submitted:data.submitted||[],assigned:data.assigned||[]};
+      document.getElementById('startupView').classList.add('hidden');
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.remove('hidden');
@@ -472,15 +497,58 @@
       document.getElementById('statAssigned').textContent=dashboardData.assigned.filter(d=>d.status==='pending').length;
       renderDocuments();
     }
+    function isInvalidSessionError(error) {
+      const message = String(error && error.message ? error.message : error || '');
+      return /session has expired|invalid session|session.*revoked|account is inactive|account.*disabled|not authenticated/i.test(message);
+    }
     async function refreshDashboard() {
       try { await loadDashboard(); }
-      catch(err) { localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; showAuth(); showNotice('authNotice',err.message); }
+      catch(err) {
+        if (isInvalidSessionError(err)) {
+          localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; showAuth();
+          showNotice('authNotice','Your session has expired. Please sign in again.');
+        } else {
+          const target = document.getElementById('uploadNotice');
+          if (target) showNotice('uploadNotice','Your action was saved, but the dashboard could not refresh: '+err.message,'error');
+        }
+      }
     }
     function showAuth() {
+      document.getElementById('startupView').classList.add('hidden');
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('authView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.add('hidden');
       document.getElementById('changePasswordBtn').classList.add('hidden');
+    }
+    function showStartup(message, title='Restoring your workspace…', withActions=false) {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('startupTitle').textContent=title;
+      document.getElementById('startupMessage').textContent=message;
+      document.getElementById('startupActions').classList.toggle('hidden',!withActions);
+      document.getElementById('startupView').classList.remove('hidden');
+    }
+    function discardSavedSessionAndShowAuth() {
+      localStorage.removeItem('docflow_session');
+      sessionToken=''; currentUser=null;
+      showAuth();
+      setAuthMode('login');
+    }
+    async function initializeApp() {
+      sessionToken=localStorage.getItem('docflow_session') || '';
+      if (!sessionToken) { showAuth(); setAuthMode('login'); return; }
+      showStartup('Checking your saved sign-in. Your login form will appear only when you need to sign in.');
+      try {
+        await loadDashboard();
+      } catch (err) {
+        if (isInvalidSessionError(err)) {
+          localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null;
+          showAuth();
+          showNotice('authNotice','Your saved session has expired. Please sign in again.');
+        } else {
+          showStartup('DOCFLOW could not contact the server. Your saved sign-in has been kept. Check your connection and retry. Details: '+err.message,'Unable to restore your workspace',true);
+        }
+      }
     }
     async function signOut() {
       try { if(sessionToken) await apiCall('signOut',{token:sessionToken}); } catch(ignored) {}
@@ -517,11 +585,17 @@
       list.innerHTML=docs.map(doc=>activeTab==='submitted'?submissionCard(doc):reviewCard(doc)).join('');
     }
     function submissionCard(d) {
-      const canDownload=d.status==='approved';
+      const canPreview = d.status !== 'uploading';
+      const senderApprovedMessage = d.status === 'approved'
+        ? '<div class="sender-preview-notice">Downloading is disabled for the sender. You can preview your submitted document only.</div>'
+        : '';
+      const previewAction = canPreview
+        ? '<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview submitted document</button>'
+        : '<span class="mutedsmall">Preview will be available after the upload finishes.</span>';
       return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name)+' · '+escapeHtml(d.reviewer_email)+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
         (d.uploader_note?'<div class="docnote">Your note: '+escapeHtml(d.uploader_note)+'</div>':'')+
         (d.reviewer_comment?'<div class="docnote"><strong>Reviewer comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        '<div class="docactions">'+(canDownload?'<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">Preview approved file</button><button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>':'<span class="mutedsmall">'+(d.status==='rejected'?'This document was rejected.':'Download becomes available after approval.')+'</span>')+'</div></article>';
+        senderApprovedMessage+'<div class="docactions">'+previewAction+'</div></article>';
     }
     function reviewCard(d) {
       const actionable=d.status==='pending';
@@ -591,6 +665,8 @@
       previewRequestNumber++;
       activePreviewId = '';
       activeWorkbook = null;
+      activePreviewRenderState = null;
+      activePreviewIsSender = false;
       activePreviewScale = 1;
       document.getElementById('previewSpreadsheetTools').classList.add('hidden');
       document.getElementById('previewOverlay').classList.add('hidden');
@@ -598,12 +674,16 @@
       document.getElementById('previewTabs').innerHTML = '';
       document.getElementById('previewTabs').classList.add('hidden');
       document.getElementById('previewDownloadBtn').disabled = true;
+      document.getElementById('previewDownloadBtn').classList.remove('hidden');
+      document.querySelector('.preview-footer').textContent = 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
     }
     async function previewDocument(id) {
       const doc = findDocument(id);
       if (!doc) throw new Error('This document is not available in your current list. Refresh and try again.');
       activePreviewId = String(id);
       activeWorkbook = null;
+      activePreviewRenderState = null;
+      activePreviewIsSender = dashboardData.submitted.some(item => String(item.id) === String(id));
       const requestNumber = ++previewRequestNumber;
       const overlay = document.getElementById('previewOverlay');
       const body = document.getElementById('previewBody');
@@ -612,7 +692,12 @@
       document.getElementById('previewTitle').textContent = doc.file_name || 'Document preview';
       document.getElementById('previewMeta').textContent = (Number(doc.file_size_bytes || 0) / 1048576).toFixed(2) + ' MB · ' + (doc.mime_type || fileExt(doc.file_name) + ' file');
       document.getElementById('previewHint').textContent = 'Preparing secure preview…';
-      document.getElementById('previewDownloadBtn').disabled = false;
+      const downloadButton = document.getElementById('previewDownloadBtn');
+      downloadButton.classList.toggle('hidden', activePreviewIsSender);
+      downloadButton.disabled = activePreviewIsSender;
+      document.querySelector('.preview-footer').textContent = activePreviewIsSender
+        ? 'Downloading is disabled for the sender. You can preview your submitted document only.'
+        : 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
       tabs.innerHTML = '';
       tabs.classList.add('hidden');
       document.getElementById('previewSpreadsheetTools').classList.add('hidden');
@@ -630,9 +715,12 @@
           if (!window.XLSX) throw new Error('The spreadsheet preview library did not load. Check your internet connection, then refresh the page.');
           const response = await fetch(result.url);
           if (!response.ok) throw new Error('Could not retrieve the workbook for preview (HTTP ' + response.status + ').');
+          document.getElementById('previewHint').textContent = 'Download complete · Preparing a fast preview…';
           const arrayBuffer = await response.arrayBuffer();
           if (requestNumber !== previewRequestNumber) return;
-          const workbook = window.XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellStyles: false, cellHTML: false, bookVBA: false, bookFiles: false });
+          await new Promise(resolve => requestAnimationFrame(() => resolve()));
+          document.getElementById('previewHint').textContent = 'Reading workbook…';
+          const workbook = window.XLSX.read(arrayBuffer, { type: 'array', cellDates: true, cellStyles: false, cellHTML: false, bookVBA: false, bookFiles: false, dense: false });
           if (!workbook.SheetNames || !workbook.SheetNames.length) throw new Error('This workbook does not contain a readable worksheet.');
           renderWorkbookPreview(workbook);
           return;
@@ -674,14 +762,14 @@
       } catch (error) {
         if (requestNumber !== previewRequestNumber) return;
         document.getElementById('previewHint').textContent = 'Preview could not be displayed';
-        showPreviewMessage('Unable to preview this file', error.message || 'An unexpected preview error occurred.', 'Use “Download original” to open the file in its desktop application.');
+        showPreviewMessage('Unable to preview this file', error.message || 'An unexpected preview error occurred.', activePreviewIsSender ? 'The sender preview is read-only. Contact your reviewer if you need help opening this file.' : 'Try opening the original file in its desktop application.');
       }
     }
     function renderWorkbookPreview(workbook) {
       activeWorkbook = workbook;
       activePreviewScale = 1;
       activePreviewSheetIndex = 0;
-      activePreviewRowsLimit = 250;
+      activePreviewRenderState = null;
       const tabs = document.getElementById('previewTabs');
       const tools = document.getElementById('previewSpreadsheetTools');
       const sheetMeta = workbook.Workbook && Array.isArray(workbook.Workbook.Sheets) ? workbook.Workbook.Sheets : [];
@@ -690,7 +778,6 @@
         index,
         hidden: !!(sheetMeta[index] && Number(sheetMeta[index].Hidden || 0) !== 0)
       })).filter(item => !item.hidden);
-      // DOCFLOW preview follows the requested main worksheet only; other workbook tabs stay hidden in the preview.
       const primarySheet = visibleSheets[0] || { name: workbook.SheetNames[0], index: 0 };
       activeWorkbook.__docflowVisibleSheets = [primarySheet];
       tabs.innerHTML = '';
@@ -793,7 +880,7 @@
         try {
           const parsed = window.XLSX.utils.decode_range(ref);
           if (parsed && parsed.s && parsed.e) return { range: parsed, isPrintArea: true };
-        } catch (_) { /* use the used range if the defined name is not a simple range */ }
+        } catch (_) { /* fall back to the used range */ }
       }
       return { range: usedRange, isPrintArea: false };
     }
@@ -805,11 +892,7 @@
       let orientation = String(props.orientation || pageSetup.orientation || 'portrait').toLowerCase();
       if (orientation !== 'landscape') orientation = 'portrait';
       const paper = props.paperSize || pageSetup.paperSize || 9;
-      const paperMap = {
-        1:['Letter',8.5,11],2:['Letter',8.5,11],3:['Tabloid',11,17],4:['Ledger',17,11],5:['Legal',8.5,14],
-        6:['Statement',5.5,8.5],7:['Executive',7.25,10.5],8:['A3',11.7,16.5],9:['A4',8.27,11.69],
-        10:['A4',8.27,11.69],11:['A5',5.83,8.27],12:['B4',9.84,13.9],13:['B5',6.93,9.84],14:['Folio',8.5,13]
-      };
+      const paperMap = {1:['Letter',8.5,11],2:['Letter',8.5,11],3:['Tabloid',11,17],4:['Ledger',17,11],5:['Legal',8.5,14],6:['Statement',5.5,8.5],7:['Executive',7.25,10.5],8:['A3',11.7,16.5],9:['A4',8.27,11.69],10:['A4',8.27,11.69],11:['A5',5.83,8.27],12:['B4',9.84,13.9],13:['B5',6.93,9.84],14:['Folio',8.5,13]};
       let paperInfo = paperMap[Number(paper)] || ['A4',8.27,11.69];
       if (typeof paper === 'string' && /A4|LETTER|LEGAL|A3|A5/i.test(paper)) {
         const key = paper.toUpperCase();
@@ -819,26 +902,18 @@
         else if (key.includes('A5')) paperInfo = paperMap[11];
         else paperInfo = paperMap[9];
       }
-      let widthIn = paperInfo[1], heightIn = paperInfo[2];
-      if (orientation === 'landscape' && widthIn < heightIn) [widthIn,heightIn] = [heightIn,widthIn];
-      if (orientation === 'portrait' && widthIn > heightIn) [widthIn,heightIn] = [heightIn,widthIn];
-      const margins = print.margins || sheet['!margins'] || {left:0.7,right:0.7,top:0.75,bottom:0.75};
-      const left = Number(margins.left ?? 0.7), right = Number(margins.right ?? 0.7);
-      const top = Number(margins.top ?? 0.75), bottom = Number(margins.bottom ?? 0.75);
-      const scale = Number(props.scale || pageSetup.scale || 100);
-      const fit = props.fit || pageSetup.fit || null;
-      const usableWidthPx = Math.max(120,(widthIn-left-right)*96);
-      const usableHeightPx = Math.max(120,(heightIn-top-bottom)*96);
-      const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 100;
-      const scaleFactor = safeScale / 100;
-      return {
-        name:paperInfo[0], orientation, widthPx:widthIn*96, heightPx:heightIn*96,
-        usableWidthPx, usableHeightPx,
-        // A lower Excel print scale fits more worksheet pixels on each printed page.
-        breakWidthPx:usableWidthPx / scaleFactor,
-        breakHeightPx:usableHeightPx / scaleFactor,
-        margins, scale:safeScale, fit
-      };
+      let widthIn=paperInfo[1], heightIn=paperInfo[2];
+      if (orientation==='landscape' && widthIn<heightIn) [widthIn,heightIn]=[heightIn,widthIn];
+      if (orientation==='portrait' && widthIn>heightIn) [widthIn,heightIn]=[heightIn,widthIn];
+      const margins=print.margins || sheet['!margins'] || {left:0.7,right:0.7,top:0.75,bottom:0.75};
+      const left=Number(margins.left ?? 0.7), right=Number(margins.right ?? 0.7);
+      const top=Number(margins.top ?? 0.75), bottom=Number(margins.bottom ?? 0.75);
+      const scale=Number(props.scale || pageSetup.scale || 100);
+      const fit=props.fit || pageSetup.fit || null;
+      const usableWidthPx=Math.max(120,(widthIn-left-right)*96);
+      const usableHeightPx=Math.max(120,(heightIn-top-bottom)*96);
+      const safeScale=Number.isFinite(scale)&&scale>0?scale:100;
+      return {name:paperInfo[0],orientation,widthPx:widthIn*96,heightPx:heightIn*96,usableWidthPx,usableHeightPx,breakWidthPx:usableWidthPx/(safeScale/100),breakHeightPx:usableHeightPx/(safeScale/100),margins,scale:safeScale,fit};
     }
 
     function getBreakIndex(item, axis) {
@@ -850,36 +925,17 @@
     }
 
     function buildExcelBreakSets(sheet, range, visibleCols, visibleRows, pageInfo) {
-      const rowBreaks = new Set();
-      const colBreaks = new Set();
-      const print = sheet['!print'] || {};
-      const rawRows = print.rowBreaks || sheet['!rowBreaks'] || [];
-      const rawCols = print.colBreaks || sheet['!colBreaks'] || [];
-      rawRows.forEach(item => { const index = getBreakIndex(item, 'R'); if (index >= range.s.r && index < range.e.r) rowBreaks.add(index); });
-      rawCols.forEach(item => { const index = getBreakIndex(item, 'C'); if (index >= range.s.c && index < range.e.c) colBreaks.add(index); });
-
-      // Add natural paper-size boundaries when the workbook does not provide an explicit break.
-      let usedWidth = 0, lastCol = null;
-      visibleCols.forEach(col => {
-        const width = col.width;
-        if (lastCol !== null && usedWidth + width > (pageInfo.breakWidthPx || pageInfo.usableWidthPx)) {
-          if (!colBreaks.has(lastCol)) colBreaks.add(lastCol);
-          usedWidth = 0;
-        }
-        usedWidth += width;
-        lastCol = col.index;
-      });
-      let usedHeight = 0, lastRow = null;
-      visibleRows.forEach(row => {
-        const height = row.height;
-        if (lastRow !== null && usedHeight + height > (pageInfo.breakHeightPx || pageInfo.usableHeightPx)) {
-          if (!rowBreaks.has(lastRow)) rowBreaks.add(lastRow);
-          usedHeight = 0;
-        }
-        usedHeight += height;
-        lastRow = row.index;
-      });
-      return { rowBreaks, colBreaks };
+      const rowBreaks=new Set(), colBreaks=new Set();
+      const print=sheet['!print'] || {};
+      const rawRows=print.rowBreaks || sheet['!rowBreaks'] || [];
+      const rawCols=print.colBreaks || sheet['!colBreaks'] || [];
+      rawRows.forEach(item=>{const index=getBreakIndex(item,'R');if(index>=range.s.r&&index<range.e.r)rowBreaks.add(index);});
+      rawCols.forEach(item=>{const index=getBreakIndex(item,'C');if(index>=range.s.c&&index<range.e.c)colBreaks.add(index);});
+      let usedWidth=0,lastCol=null;
+      visibleCols.forEach(col=>{const width=col.width;if(lastCol!==null&&usedWidth+width>(pageInfo.breakWidthPx||pageInfo.usableWidthPx)){if(!colBreaks.has(lastCol))colBreaks.add(lastCol);usedWidth=0;}usedWidth+=width;lastCol=col.index;});
+      let usedHeight=0,lastRow=null;
+      visibleRows.forEach(row=>{const height=row.height;if(lastRow!==null&&usedHeight+height>(pageInfo.breakHeightPx||pageInfo.usableHeightPx)){if(!rowBreaks.has(lastRow))rowBreaks.add(lastRow);usedHeight=0;}usedHeight+=height;lastRow=row.index;});
+      return {rowBreaks,colBreaks};
     }
 
     function getExcelCellValue(cell) {
@@ -894,140 +950,121 @@
 
     function renderWorkbookSheet(sheetIndex) {
       if (!activeWorkbook) return;
-      const sheetName = activeWorkbook.SheetNames[sheetIndex];
-      const sheet = activeWorkbook.Sheets[sheetName];
-      const tabs = document.getElementById('previewTabs');
-      tabs.querySelectorAll('[data-preview-sheet]').forEach(button => button.classList.toggle('active', Number(button.dataset.previewSheet) === sheetIndex));
-      const body = document.getElementById('previewBody');
-      activePreviewSheetIndex = sheetIndex;
+      const sheetName=activeWorkbook.SheetNames[sheetIndex];
+      const sheet=activeWorkbook.Sheets[sheetName];
+      activePreviewSheetIndex=sheetIndex;
+      const body=document.getElementById('previewBody');
       if (!sheet || !sheet['!ref']) {
-        body.innerHTML = '<div class="preview-message"><strong>Empty worksheet</strong><p>This visible sheet does not contain a used cell range.</p></div>';
-        document.getElementById('previewHint').textContent = sheetName + ' · Empty worksheet';
-        document.getElementById('previewPageInfo').textContent = 'No printable cell range';
+        body.innerHTML='<div class="preview-message"><strong>Empty worksheet</strong><p>This visible sheet does not contain a used cell range.</p></div>';
+        document.getElementById('previewHint').textContent=sheetName+' · Empty worksheet';
+        document.getElementById('previewPageInfo').textContent='No printable cell range';
         return;
       }
-
-      const usedRange = window.XLSX.utils.decode_range(sheet['!ref']);
-      const selected = getExcelPrintRange(activeWorkbook, sheetName, sheetIndex, sheet, usedRange);
-      // Show the original worksheet area A:V inclusive, beginning at row 1 so its title and headers are never cropped.
-      // The saved print area is displayed in the page-layout notes only; it must not hide columns outside that area.
-      const lastUsedRow = Math.max(usedRange.e.r, selected.range ? selected.range.e.r : 0);
-      const range = { s: { r: 0, c: 0 }, e: { r: lastUsedRow, c: 21 } };
-      const rowMeta = sheet['!rows'] || [];
-      const colMeta = sheet['!cols'] || [];
-      const visibleRows = [];
-      const visibleCols = [];
-      const maxRows = activePreviewRowsLimit;
-      const maxCols = 22;
-      for (let c = range.s.c; c <= range.e.c && visibleCols.length < maxCols; c++) {
-        const info = colMeta[c];
-        const hidden = !!(info && (info.hidden || Number(info.width) === 0 || Number(info.wpx) === 0 || Number(info.wch) === 0));
-        // Keep every original A:V position. Excel-hidden columns remain as a tiny blank spacer
-        // (especially column B) rather than being removed and shifting the remaining columns.
-        const width = hidden ? (c === 1 ? 4 : 3) : Math.max(1, getExcelColumnWidth(info));
+      const usedRange=window.XLSX.utils.decode_range(sheet['!ref']);
+      const selected=getExcelPrintRange(activeWorkbook,sheetName,sheetIndex,sheet,usedRange);
+      const lastUsedRow=Math.max(usedRange.e.r,selected.range?selected.range.e.r:0);
+      const range={s:{r:0,c:0},e:{r:lastUsedRow,c:21}};
+      const rowMeta=sheet['!rows']||[], colMeta=sheet['!cols']||[];
+      const visibleCols=[];
+      for(let c=0;c<22;c++){
+        const info=colMeta[c];
+        const hidden=!!(info&&(info.hidden||Number(info.width)===0||Number(info.wpx)===0||Number(info.wch)===0));
+        const width=hidden?(c===1?4:3):Math.max(1,getExcelColumnWidth(info));
         visibleCols.push({index:c,width,hidden});
       }
-      for (let r = range.s.r; r <= range.e.r && visibleRows.length < maxRows; r++) {
-        // Hide worksheet row 2 in the DOCFLOW preview only; the uploaded workbook stays unchanged.
-        if (r === 1) continue;
-        const info = rowMeta[r];
-        const height = getExcelRowHeight(info);
-        if (height > 0) visibleRows.push({index:r,height});
+      const visibleRows=[];
+      for(let r=0;r<=lastUsedRow;r++){
+        if(r===1) continue; // Row 2 remains hidden in DOCFLOW preview only.
+        const height=getExcelRowHeight(rowMeta[r]);
+        if(height>0) visibleRows.push({index:r,height});
       }
-      if (!visibleRows.length || !visibleCols.length) {
-        showPreviewMessage('No visible cells in this range', 'The worksheet range contains only hidden rows or columns. The original workbook is unchanged.');
-        return;
-      }
+      if(!visibleRows.length){showPreviewMessage('No visible cells in this range','The worksheet range contains only hidden rows. The original workbook is unchanged.');return;}
 
-      const pageInfo = getExcelPageInfo(sheet);
-      const breaks = buildExcelBreakSets(sheet, range, visibleCols, visibleRows, pageInfo);
-      const mergeAt = new Map();
-      const covered = new Set();
-      const merges = sheet['!merges'] || [];
-      merges.forEach(merge => {
-        const sr = Math.max(range.s.r, merge.s.r), er = Math.min(range.e.r, merge.e.r);
-        const sc = Math.max(range.s.c, merge.s.c), ec = Math.min(range.e.c, merge.e.c);
-        if (sr > er || sc > ec) return;
-        const visibleMergeRows = visibleRows.filter(row => row.index >= sr && row.index <= er).length;
-        const visibleMergeCols = visibleCols.filter(col => col.index >= sc && col.index <= ec).length;
-        if (!visibleMergeRows || !visibleMergeCols) return;
-        mergeAt.set(merge.s.r + ':' + merge.s.c, {rowSpan:visibleMergeRows,colSpan:visibleMergeCols});
-        for (let rr=sr; rr<=er; rr++) for (let cc=sc; cc<=ec; cc++) if (!(rr===merge.s.r && cc===merge.s.c)) covered.add(rr+':'+cc);
+      const pageInfo=getExcelPageInfo(sheet);
+      const breaks=buildExcelBreakSets(sheet,range,visibleCols,visibleRows,pageInfo);
+      const mergeAt=new Map(), covered=new Set(), rowSpanHeights=new Map();
+      (sheet['!merges']||[]).forEach(merge=>{
+        const sr=Math.max(range.s.r,merge.s.r), er=Math.min(range.e.r,merge.e.r);
+        const sc=Math.max(range.s.c,merge.s.c), ec=Math.min(range.e.c,merge.e.c);
+        if(sr>er||sc>ec)return;
+        let mergeRows=0,mergeHeight=0,mergeCols=0;
+        visibleRows.forEach(row=>{if(row.index>=sr&&row.index<=er){mergeRows++;mergeHeight+=row.height;}});
+        visibleCols.forEach(col=>{if(col.index>=sc&&col.index<=ec)mergeCols++;});
+        if(!mergeRows||!mergeCols)return;
+        const key=merge.s.r+':'+merge.s.c;
+        mergeAt.set(key,{rowSpan:mergeRows,colSpan:mergeCols,height:mergeHeight});
+        rowSpanHeights.set(key,mergeHeight);
+        for(let rr=sr;rr<=er;rr++)for(let cc=sc;cc<=ec;cc++)if(!(rr===merge.s.r&&cc===merge.s.c))covered.add(rr+':'+cc);
       });
-
-      const printRange = selected.range || usedRange;
-      const printTop = Math.max(range.s.r, printRange.s.r);
-      const printBottom = Math.min(range.e.r, printRange.e.r);
-      const printLeft = Math.max(range.s.c, printRange.s.c);
-      const printRight = Math.min(range.e.c, printRange.e.c);
-      let html = '<div class="excel-preview-viewport"><div id="excelPreviewZoom" class="excel-preview-zoom" style="zoom:'+activePreviewScale+'"><div class="excel-page-canvas">';
-      html += '<div class="excel-page-caption">Worksheet view: A:V · '+escapeHtml(window.XLSX.utils.encode_range(range))+' · '+escapeHtml(pageInfo.name)+' '+escapeHtml(pageInfo.orientation)+' · '+pageInfo.scale+'% print scale'+(selected.isPrintArea?' · Saved print area: '+escapeHtml(window.XLSX.utils.encode_range(selected.range)):'')+'</div>';
-      // Explicit table width + fixed layout keep column sizing independent of header or cell text.
-      const initialTableWidth = 42 + visibleCols.reduce((sum, col) => sum + col.width, 0);
-      html += '<table class="excel-preview-table" style="width:'+initialTableWidth+'px;table-layout:fixed"><colgroup><col style="width:42px">';
-      visibleCols.forEach(col => { html += '<col data-preview-col="'+col.index+'" style="width:'+col.width+'px">'; });
-      html += '</colgroup><thead><tr><th class="excel-rownum"></th>';
-      visibleCols.forEach(col => { html += '<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag the column divider to resize independently of its contents">'+window.XLSX.utils.encode_col(col.index)+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+window.XLSX.utils.encode_col(col.index)+'"></span></th>'; });
-      html += '</tr></thead><tbody>';
-      const colPosition = new Map(visibleCols.map((col,index)=>[col.index,index]));
-      const rowPosition = new Map(visibleRows.map((row,index)=>[row.index,index]));
-      visibleRows.forEach(rowInfo => {
-        const r = rowInfo.index;
-        html += '<tr style="height:'+rowInfo.height+'px"><th class="excel-rownum">'+(r+1)+'</th>';
-        visibleCols.forEach(colInfo => {
-          const c = colInfo.index;
-          const key = r+':'+c;
-          if (covered.has(key)) return;
-          const cell = colInfo.hidden ? null : sheet[window.XLSX.utils.encode_cell({r,c})];
-          const merge = mergeAt.get(key);
-          const rowSpan = merge ? merge.rowSpan : 1;
-          const colSpan = merge ? merge.colSpan : 1;
-          const classes = ['excel-cell'];
-          if (colInfo.width <= 18) classes.push('excel-narrow-cell');
-          if (!cell || getExcelCellValue(cell) === '') classes.push('excel-spacer-cell');
-          // Blue solid outline follows the workbook's actual Print Area when it can be read.
-          // The preview still includes all of A:V, so columns outside the print area remain visible.
-          if (r === printTop && c >= printLeft && c <= printRight) classes.push('excel-print-edge-top');
-          if (r === printBottom && c >= printLeft && c <= printRight) classes.push('excel-print-edge-bottom');
-          if (c === printLeft && r >= printTop && r <= printBottom) classes.push('excel-print-edge-left');
-          if (c === printRight && r >= printTop && r <= printBottom) classes.push('excel-print-edge-right');
-          if (breaks.rowBreaks.has(r)) classes.push('excel-page-break-bottom');
-          if (breaks.colBreaks.has(c)) classes.push('excel-page-break-right');
-          if (merge) classes.push('excel-merged');
-          const height = rowSpan > 1 ? visibleRows.filter(item=>item.index>=r && item.index<=r+rowSpan-1).reduce((sum,item)=>sum+item.height,0) : rowInfo.height;
-          const value = colInfo.hidden ? '' : getExcelCellValue(cell);
-          const css = colInfo.hidden ? '' : getExcelCellCss(cell);
-          const hiddenTitle = colInfo.hidden ? ' title="Hidden column '+window.XLSX.utils.encode_col(c)+' · retained as a narrow spacer"' : '';
-          html += '<td class="'+classes.join(' ')+'"'+hiddenTitle+(rowSpan>1?' rowspan="'+rowSpan+'"':'')+(colSpan>1?' colspan="'+colSpan+'"':'')+' style="height:'+height+'px;'+(css?css+';':'')+'">'+(value===''?'':escapeHtml(value))+'</td>';
-        });
-        html += '</tr>';
-      });
-      html += '</tbody></table></div></div></div>';
-      const totalRows = range.e.r - range.s.r + 1;
-      const totalCols = range.e.c - range.s.c + 1;
-      const totalPagesWide = Math.max(1, breaks.colBreaks.size + 1);
-      const totalPagesTall = Math.max(1, breaks.rowBreaks.size + 1);
-      body.innerHTML = html;
-      document.getElementById('previewHint').textContent = sheetName+' · full original A–V worksheet · row 2 hidden in preview · '+visibleRows.length.toLocaleString()+' visible rows';
-      document.getElementById('previewPageInfo').textContent = 'A:V full worksheet · '+pageInfo.name+' '+pageInfo.orientation+' · about '+(totalPagesWide*totalPagesTall)+' page'+(totalPagesWide*totalPagesTall===1?'':'s')+(selected.isPrintArea?' · print area outline '+window.XLSX.utils.encode_range(selected.range):' · no saved print area found');
-      updatePreviewZoom(activePreviewScale);
-      if (totalRows > maxRows || totalCols > maxCols) {
-        const note = document.createElement('div');
-        note.className = 'excel-preview-note';
-        const message = document.createElement('span');
-        message.textContent = 'Fast preview: showing ' + visibleRows.length.toLocaleString() + ' rows. Drag any vertical column divider to resize it independently of its text; the column headings and first worksheet row stay frozen while scrolling.';
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'excel-load-more';
-        more.textContent = 'Load next 250 rows';
-        more.addEventListener('click', () => {
-          activePreviewRowsLimit += 250;
-          renderWorkbookSheet(sheetIndex);
-        });
-        note.append(message, more);
-        body.insertBefore(note, body.firstChild);
-      }
+      const printRange=selected.range||usedRange;
+      const printTop=Math.max(range.s.r,printRange.s.r), printBottom=Math.min(range.e.r,printRange.e.r);
+      const printLeft=Math.max(range.s.c,printRange.s.c), printRight=Math.min(range.e.c,printRange.e.c);
+      const state={sheet,sheetName,range,visibleRows,visibleCols,breaks,mergeAt,covered,printTop,printBottom,printLeft,printRight,selected,pageInfo,renderedRows:0};
+      activePreviewRenderState=state;
+      const initialTableWidth=42+visibleCols.reduce((sum,col)=>sum+col.width,0);
+      let html='<div class="excel-preview-viewport"><div class="excel-load-more-wrap" id="excelLoadMoreWrap"><span id="excelLoadMoreText">Preparing first '+Math.min(75,visibleRows.length)+' rows…</span><button type="button" id="excelLoadMoreBtn">Load next 150 rows</button></div><div id="excelPreviewZoom" class="excel-preview-zoom" style="zoom:'+activePreviewScale+'"><div class="excel-page-canvas">';
+      html+='<div class="excel-page-caption">Worksheet view: A:V · '+escapeHtml(window.XLSX.utils.encode_range(range))+' · '+escapeHtml(pageInfo.name)+' '+escapeHtml(pageInfo.orientation)+' · '+pageInfo.scale+'% print scale'+(selected.isPrintArea?' · Saved print area: '+escapeHtml(window.XLSX.utils.encode_range(selected.range)):'')+'</div>';
+      html+='<table class="excel-preview-table" style="width:'+initialTableWidth+'px;table-layout:fixed"><colgroup><col style="width:42px">';
+      visibleCols.forEach(col=>{html+='<col data-preview-col="'+col.index+'" style="width:'+col.width+'px">';});
+      html+='</colgroup><thead><tr><th class="excel-rownum"></th>';
+      visibleCols.forEach(col=>{const label=window.XLSX.utils.encode_col(col.index);html+='<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag the column divider to resize independently of its contents">'+label+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+label+'"></span></th>';});
+      html+='</tr></thead><tbody id="excelPreviewTbody"></tbody></table></div></div></div>';
+      body.innerHTML=html;
+      const totalPages=Math.max(1,breaks.colBreaks.size+1)*Math.max(1,breaks.rowBreaks.size+1);
+      document.getElementById('previewPageInfo').textContent='A:V full worksheet · '+pageInfo.name+' '+pageInfo.orientation+' · about '+totalPages+' pages'+(selected.isPrintArea?' · print area outline '+window.XLSX.utils.encode_range(selected.range):' · no saved print area found');
+      document.getElementById('previewHint').textContent=sheetName+' · fast preview · row 2 hidden · '+visibleRows.length.toLocaleString()+' visible rows';
+      appendWorkbookRows(75);
+      const moreButton=document.getElementById('excelLoadMoreBtn');
+      moreButton.addEventListener('click',()=>appendWorkbookRows(150));
       attachExcelColumnResizers();
+      updatePreviewZoom(activePreviewScale);
+    }
+
+    function appendWorkbookRows(amount) {
+      const state=activePreviewRenderState;
+      const tbody=document.getElementById('excelPreviewTbody');
+      if(!state||!tbody)return;
+      const start=state.renderedRows;
+      const end=Math.min(state.visibleRows.length,start+amount);
+      let html='';
+      for(let i=start;i<end;i++){
+        const rowInfo=state.visibleRows[i], r=rowInfo.index;
+        html+='<tr style="height:'+rowInfo.height+'px"><th class="excel-rownum">'+(r+1)+'</th>';
+        for(let j=0;j<state.visibleCols.length;j++){
+          const colInfo=state.visibleCols[j], c=colInfo.index, key=r+':'+c;
+          if(state.covered.has(key))continue;
+          const cell=colInfo.hidden?null:state.sheet[window.XLSX.utils.encode_cell({r,c})];
+          const value=cell?getExcelCellValue(cell):'';
+          const merge=state.mergeAt.get(key);
+          const rowSpan=merge?merge.rowSpan:1, colSpan=merge?merge.colSpan:1;
+          const classes=['excel-cell'];
+          if(colInfo.width<=18)classes.push('excel-narrow-cell');
+          if(value==='')classes.push('excel-spacer-cell');
+          if(r===state.printTop&&c>=state.printLeft&&c<=state.printRight)classes.push('excel-print-edge-top');
+          if(r===state.printBottom&&c>=state.printLeft&&c<=state.printRight)classes.push('excel-print-edge-bottom');
+          if(c===state.printLeft&&r>=state.printTop&&r<=state.printBottom)classes.push('excel-print-edge-left');
+          if(c===state.printRight&&r>=state.printTop&&r<=state.printBottom)classes.push('excel-print-edge-right');
+          if(state.breaks.rowBreaks.has(r))classes.push('excel-page-break-bottom');
+          if(state.breaks.colBreaks.has(c))classes.push('excel-page-break-right');
+          if(merge)classes.push('excel-merged');
+          const height=merge?merge.height:rowInfo.height;
+          const css=cell&&cell.s?getExcelCellCss(cell):'';
+          const hiddenTitle=colInfo.hidden?' title="Hidden column '+window.XLSX.utils.encode_col(c)+' · retained as a narrow spacer"':'';
+          html+='<td class="'+classes.join(' ')+'"'+hiddenTitle+(rowSpan>1?' rowspan="'+rowSpan+'"':'')+(colSpan>1?' colspan="'+colSpan+'"':'')+' style="height:'+height+'px;'+(css?css+';':'')+'">'+(value===''?'':escapeHtml(value))+'</td>';
+        }
+        html+='</tr>';
+      }
+      if(html)tbody.insertAdjacentHTML('beforeend',html);
+      state.renderedRows=end;
+      const note=document.getElementById('excelLoadMoreWrap');
+      const noteText=document.getElementById('excelLoadMoreText');
+      const button=document.getElementById('excelLoadMoreBtn');
+      if(noteText)noteText.textContent='Showing '+end.toLocaleString()+' of '+state.visibleRows.length.toLocaleString()+' rows';
+      if(button){
+        if(end>=state.visibleRows.length){button.classList.add('hidden');if(noteText)noteText.textContent='All '+end.toLocaleString()+' worksheet rows are loaded';}
+        else{button.classList.remove('hidden');button.textContent='Load next '+Math.min(150,state.visibleRows.length-end)+' rows';}
+      }
+      document.getElementById('previewHint').textContent=state.sheetName+' · '+end.toLocaleString()+' / '+state.visibleRows.length.toLocaleString()+' visible rows · row 2 hidden';
     }
     function attachExcelColumnResizers() {
       const table = document.querySelector('.excel-preview-table');
@@ -1080,7 +1117,7 @@
       } catch(err) { alert(err.message); }
     }
     document.getElementById('previewDownloadBtn').addEventListener('click', async()=>{
-      if (!activePreviewId) return;
+      if (!activePreviewId || activePreviewIsSender) return;
       const button = document.getElementById('previewDownloadBtn');
       button.disabled = true;
       try { await openDocument(activePreviewId, true); }
@@ -1115,11 +1152,9 @@
       finally { btn.disabled=false; }
     });
     document.getElementById('otpCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
-    window.addEventListener('load',async()=>{
-      if(!sessionToken) return;
-      try { await loadDashboard(); }
-      catch(err) { localStorage.removeItem('docflow_session'); sessionToken=''; showAuth(); showNotice('authNotice','Please sign in again. '+err.message); }
-    });
+    // Start restoring the saved session immediately. The startup screen stays visible
+    // until session validation finishes, so the login form never flashes during refresh.
+    void initializeApp();
   </script>
 </body>
 </html>
