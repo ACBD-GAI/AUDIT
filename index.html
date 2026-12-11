@@ -1,1737 +1,460 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DOCFLOW | Document Approval Portal</title>
+  <meta name="theme-color" content="#14233b">
+  <meta name="description" content="Company Rules Register — record and search important company instructions from every meeting.">
+  <title>Company Rules Register</title>
   <style>
-    :root{--ink:#182230;--muted:#687587;--line:#e6ebf0;--bg:#f4f7f9;--white:#fff;--teal:#087f70;--teal2:#0e9a86;--teal-soft:#e8f6f3;--red:#c2413b;--red-soft:#fff0ee;--amber:#9a6700;--amber-soft:#fff6df;--green:#16794c;--green-soft:#eaf7ef;--shadow:0 16px 50px rgba(21,38,56,.08)}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.shell{max-width:1180px;margin:auto;padding:0 24px}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center}.topinner{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em}.brandmark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#0b806f,#15a58f);display:grid;place-items:center;color:white;font-size:17px;box-shadow:0 6px 15px #0b806f30}.brand small{display:block;color:#84909d;font-size:9px;font-weight:700;letter-spacing:.2em;margin-top:2px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.online{width:7px;height:7px;border-radius:50%;background:#19a66f;display:inline-block;margin-right:6px}.main{padding:34px 0 60px}.hero{margin:0 0 24px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:800}.h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:8px 0 7px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.authwrap{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:30px 0}.startup-wrap{min-height:calc(100vh - 140px);display:grid;place-items:center;padding:30px 0}.startup-card{width:min(100%,420px);padding:34px 28px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.startup-mark{width:48px;height:48px;margin:0 auto 16px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#0b806f,#15a58f);color:#fff;font-size:22px;font-weight:850;box-shadow:0 6px 15px #0b806f30}.startup-spinner{width:25px;height:25px;border:3px solid #dce9e6;border-top-color:var(--teal);border-radius:50%;display:inline-block;animation:spin .8s linear infinite;margin:18px 0 8px}.startup-title{font-size:16px;font-weight:800;margin:0 0 6px}.startup-text{font-size:12px;line-height:1.55;color:var(--muted);margin:0}.startup-actions{display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap}.authcard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);width:min(100%,480px);padding:34px}.authcard h1{font-size:26px;letter-spacing:-.035em;margin:0 0 8px}.authcard .sub{margin-bottom:24px}.modebar{display:grid;grid-template-columns:1fr 1fr;background:#f1f4f6;border-radius:12px;padding:4px;margin-bottom:24px}.modebar button{border:0;background:transparent;color:#687587;padding:10px;border-radius:9px;font-size:13px;font-weight:700}.modebar button.active{background:#fff;color:var(--teal);box-shadow:0 2px 8px #10203012}.field{margin:0 0 15px}.field label{display:block;color:#3b4858;font-size:12px;font-weight:700;margin-bottom:7px}.field input,.field textarea{display:block;width:100%;border:1px solid #dce3e9;background:#fff;border-radius:10px;padding:12px 13px;color:var(--ink);outline:none;transition:.15s}.field input:focus,.field textarea:focus{border-color:#39a897;box-shadow:0 0 0 3px #0e9a8619}.field textarea{min-height:82px;resize:vertical}.otpinput{font-size:25px!important;letter-spacing:.45em;text-align:center;font-weight:800}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s}.btn:active{transform:translateY(1px)}.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#066e62}.btn-soft{background:var(--teal-soft);color:var(--teal)}.btn-line{background:#fff;border:1px solid var(--line);color:#465363}.btn-danger{background:var(--red-soft);color:var(--red)}.btn-success{background:var(--green-soft);color:var(--green)}.btn-block{width:100%}.btn:disabled{opacity:.55;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}.notice{padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.5;margin:0 0 16px}.notice.error{background:var(--red-soft);color:#9d302a}.notice.info{background:#eef5fb;color:#385c7c}.notice.success{background:var(--green-soft);color:#176b45}.authfoot{text-align:center;color:#95a0ac;font-size:11px;margin-top:22px}.dashboardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}.userchip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px}.avatar{width:34px;height:34px;border-radius:11px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:800}.userchip strong{display:block;font-size:12px}.userchip small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:5px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #1b2b3c06}.panel h2{font-size:16px;margin:0 0 6px;letter-spacing:-.02em}.panelintro{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 18px}.uploadzone{border:1.5px dashed #b9d4cf;border-radius:13px;background:#f8fcfb;padding:18px;text-align:center;cursor:pointer}.uploadzone:hover{border-color:var(--teal);background:#f1faf8}.uploadicon{width:42px;height:42px;border-radius:13px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:20px;margin:0 auto 9px}.uploadzone strong{font-size:12px;display:block}.uploadzone span{font-size:11px;color:var(--muted);display:block;margin-top:5px}.filepicked{font-size:11px;color:var(--teal);font-weight:700;margin-top:10px;word-break:break-all}.tabrow{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:16px}.tab{border:0;background:transparent;padding:10px 13px 12px;font-size:12px;font-weight:750;color:#788494;border-bottom:2px solid transparent;margin-bottom:-1px}.tab.active{color:var(--teal);border-bottom-color:var(--teal)}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.listhead h2{margin:0}.count{font-size:11px;color:var(--muted);background:#f1f4f6;border-radius:99px;padding:4px 8px}.doclist{display:grid;gap:11px}.doccard{border:1px solid var(--line);border-radius:13px;padding:15px}.doctop{display:flex;gap:11px;align-items:flex-start}.fileicon{width:38px;height:40px;border-radius:9px;background:#f0f3f5;color:#657487;display:grid;place-items:center;font-size:11px;font-weight:850;flex:none;text-transform:uppercase}.docmain{min-width:0;flex:1}.docname{font-size:13px;font-weight:800;overflow-wrap:anywhere;margin:1px 0 4px}.docmeta{font-size:10px;color:var(--muted);line-height:1.55}.status{font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;border-radius:99px;padding:5px 8px;white-space:nowrap}.status.pending,.status.uploading{background:var(--amber-soft);color:var(--amber)}.status.approved{background:var(--green-soft);color:var(--green)}.status.rejected{background:var(--red-soft);color:var(--red)}.docnote{font-size:11px;color:#5d6978;margin:11px 0 0;line-height:1.5;background:#f7f9fa;padding:9px 10px;border-radius:8px}.docactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.docactions .btn{padding:8px 11px;font-size:11px}.reviewcomment{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:11px;min-height:54px;resize:vertical;margin-top:11px;outline:none}.reviewcomment:focus{border-color:#39a897}.empty{border:1px dashed #d9e0e6;border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty b{display:block;color:#526071;font-size:13px;margin-bottom:4px}.mutedsmall{color:var(--muted);font-size:10px}.progress{height:5px;background:#edf1f3;border-radius:99px;overflow:hidden;margin-top:9px}.progress>span{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}.spinner{width:14px;height:14px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.footer{text-align:center;color:#98a2ad;font-size:10px;margin-top:35px}.divider{height:1px;background:var(--line);margin:16px 0}.pill{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}.dot{width:6px;height:6px;border-radius:50%;background:#0b9c72}.mobileonly{display:none}
-    .preview-overlay{position:fixed;inset:0;z-index:1000;background:rgba(11,23,34,.72);display:flex;align-items:center;justify-content:center;padding:20px}.preview-overlay.hidden{display:none!important}.preview-dialog{width:min(1360px,100%);height:min(920px,calc(100vh - 40px));background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}.preview-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;border-bottom:1px solid var(--line);background:#fff}.preview-heading{min-width:0}.preview-heading h2{font-size:17px;letter-spacing:-.02em;margin:4px 0 3px;overflow-wrap:anywhere}.preview-meta{font-size:11px;color:var(--muted);margin:0}.preview-header-actions{display:flex;align-items:center;gap:8px;flex:none}.preview-header-actions .btn{white-space:nowrap}.preview-close{width:38px;height:38px;padding:0;font-size:16px}.preview-toolbar{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:#f7f9fa;border-bottom:1px solid var(--line);font-size:11px;color:#5f6c7b}.preview-readonly{font-size:9px;letter-spacing:.12em;font-weight:850;color:#718091;background:#e9eef1;border-radius:99px;padding:5px 8px;white-space:nowrap}.preview-tabs{display:flex;gap:5px;overflow:auto;padding:8px 12px 0;background:#f7f9fa;border-bottom:1px solid var(--line);flex:none}.preview-tabs.hidden{display:none}.sheet-tab{border:1px solid transparent;border-bottom:0;background:transparent;color:#687587;padding:9px 13px;border-radius:8px 8px 0 0;font-size:11px;font-weight:750;white-space:nowrap}.sheet-tab.active{background:#fff;border-color:var(--line);color:var(--teal)}.preview-body{flex:1;min-height:0;overflow:auto;background:#f2f5f7;position:relative}.preview-loading,.preview-message{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;color:var(--muted);font-size:13px}.preview-message strong{font-size:15px;color:var(--ink)}.preview-message p{max-width:560px;line-height:1.6;margin:0}.preview-spinner{border-color:#d9e4e8;border-top-color:var(--teal)}.preview-frame{display:block;width:100%;height:100%;min-height:560px;border:0;background:#fff}.preview-image-wrap{height:100%;min-height:400px;display:grid;place-items:center;padding:20px;overflow:auto}.preview-image{display:block;max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 4px 22px #10203016}.preview-text{margin:0;padding:22px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#263342;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100%;}.excel-preview-wrap{height:100%;overflow:auto;background:#fff}.excel-preview-table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{border-right:1px solid #e4e9ed;border-bottom:1px solid #e4e9ed;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;vertical-align:middle;text-align:left}.excel-preview-table thead th{background:#edf2f4;color:#526171;text-align:center;font-weight:800;white-space:nowrap;min-width:0}.excel-preview-table .excel-rownum{min-width:48px;width:48px;background:#f3f6f7;color:#718091;text-align:right;font-weight:700}.excel-preview-table tbody tr:nth-child(even) td{background:#fbfcfd}.excel-preview-table tbody td:first-of-type{border-left:0}.excel-preview-note{padding:9px 13px;background:#fff8e5;color:#85611b;border-bottom:1px solid #f0dfb4;font-size:11px;line-height:1.5}.preview-footer{padding:9px 16px;border-top:1px solid var(--line);font-size:10px;color:#84909d;text-align:center;background:#fff}@media(max-width:700px){.preview-overlay{padding:0}.preview-dialog{width:100%;height:100%;max-height:100%;border-radius:0}.preview-header{align-items:flex-start;padding:14px}.preview-header-actions{gap:5px}.preview-header-actions .btn{font-size:10px;padding:9px}.preview-heading h2{font-size:14px}.preview-meta{max-width:48vw}.preview-frame{min-height:420px}.preview-footer{font-size:9px}}
-
-    /* Excel-like read-only page layout preview. Dimensions are driven by workbook metadata. */
-    .preview-spreadsheet-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#eef2f5;border-bottom:1px solid #d8e0e7;flex:none}
-    .preview-spreadsheet-tools.hidden{display:none!important}
-    .preview-layout-summary{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
-    .preview-layout-summary strong{font-size:9px;letter-spacing:.12em;color:#496173;white-space:nowrap}
-    .preview-layout-summary span{font-size:10px;color:#617181;overflow-wrap:anywhere}
-    .preview-zoom-tools{display:flex;align-items:center;gap:5px;flex:none}
-    .preview-zoom-tools button{height:28px;min-width:30px;padding:0 8px;border:1px solid #cbd5df;border-radius:6px;background:#fff;color:#334155;font-size:14px;font-weight:750}
-    .preview-zoom-tools button:hover{background:#e5edf3}
-    .preview-zoom-tools button:last-child{font-size:10px;min-width:48px}
-    #previewZoomLabel{min-width:42px;text-align:center;font-size:10px;font-weight:800;color:#405366;font-variant-numeric:tabular-nums}
-    .excel-preview-viewport{height:100%;min-height:100%;overflow:auto;padding:26px;background:#e5e9ed;overscroll-behavior:contain}
-    .excel-preview-zoom{width:max-content;height:max-content;zoom:1;transform-origin:top left}
-    .excel-page-canvas{width:max-content;min-width:160px;background:#fff;box-shadow:0 2px 12px rgba(25,40,55,.18);border:1px solid #c7d0d9;position:relative}
-    .excel-page-caption{padding:6px 9px;background:#f8fafc;border-bottom:1px solid #dce3e9;color:#758291;font:10px/1.3 Arial,sans-serif;white-space:nowrap}
-    .excel-preview-table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:0;background:#fff;color:#111;font:11pt Calibri,Arial,sans-serif}
-    .excel-preview-table th,.excel-preview-table td{box-sizing:border-box;border:1px solid #d6dbe1;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:clip;vertical-align:bottom;text-align:left;font-weight:400}
-    .excel-preview-table th.excel-colhead,.excel-preview-table th.excel-rownum{background:#edf1f4;color:#526171;text-align:center;font:10px/1.2 Arial,sans-serif;padding:2px 3px;border:1px solid #cfd7de;height:22px;min-width:0;white-space:nowrap}
-    .excel-preview-table th.excel-rownum{width:42px;min-width:42px;max-width:42px;text-align:right;padding-right:6px}
-    .excel-preview-table thead th.excel-rownum{left:0;z-index:7}
-    .excel-preview-table td.excel-cell{min-width:0;max-width:none}
-    .excel-preview-table td.excel-print-edge-top{border-top:2px solid #2673c8!important}
-    .excel-preview-table td.excel-print-edge-bottom{border-bottom:2px solid #2673c8!important}
-    .excel-preview-table td.excel-print-edge-left{border-left:2px solid #2673c8!important}
-    .excel-preview-table td.excel-print-edge-right{border-right:2px solid #2673c8!important}
-    .excel-preview-table td.excel-page-break-right{border-right:2px dashed #2d79c7!important}
-    .excel-preview-table td.excel-page-break-bottom{border-bottom:2px dashed #2d79c7!important}
-    .excel-preview-table tr.excel-page-break-row td{border-bottom:2px dashed #2d79c7!important}
-    .excel-preview-table td.excel-merged{overflow:visible;white-space:pre-wrap}
-    .excel-preview-note{margin:0;padding:7px 10px;background:#fff8e5;color:#85611b;border-bottom:1px solid #f0dfb4;font:10px/1.4 Arial,sans-serif}
-    @media(max-width:700px){.preview-spreadsheet-tools{align-items:flex-start;padding:7px 10px}.preview-layout-summary{gap:5px;display:grid}.preview-layout-summary span{max-width:50vw}.preview-zoom-tools{gap:3px}.excel-preview-viewport{padding:12px}}
-
-    .auth-links{display:flex;justify-content:flex-end;margin-top:12px}.text-link{border:0;background:transparent;color:var(--teal);font-size:12px;font-weight:750;padding:4px 0;text-decoration:underline;text-underline-offset:3px}.password-overlay{position:fixed;inset:0;z-index:1100;background:rgba(11,23,34,.68);display:flex;align-items:center;justify-content:center;padding:18px}.password-overlay.hidden{display:none!important}.password-dialog{width:min(460px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.28);overflow:hidden}.password-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line)}.password-dialog-head h2{font-size:19px;margin:6px 0}.password-dialog-body{padding:22px}
-    .excel-preview-table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:0;font-size:11px;color:#263342}.excel-preview-table th,.excel-preview-table td{box-sizing:border-box;border-right:1px solid #d9e0e5;border-bottom:1px solid #d9e0e5;padding:2px 4px;min-width:0;max-width:none;white-space:nowrap;overflow:hidden;overflow-wrap:normal;vertical-align:middle;text-align:left}.excel-preview-table td.excel-narrow-cell{padding-left:0;padding-right:0}.excel-preview-table thead th{min-width:0;width:auto;padding:3px 2px}.excel-preview-table .excel-rownum{min-width:42px;width:42px;padding:2px 4px}.excel-preview-table tbody td{background:#fff}.excel-preview-table td.excel-spacer-cell{padding:0;overflow:hidden}
-    .excel-preview-table th.excel-colhead{overflow:visible;user-select:none;padding-right:2px}.excel-col-resizer{position:absolute;right:-6px;top:-1px;bottom:-1px;width:13px;cursor:col-resize;z-index:40;touch-action:none;background:transparent}.excel-col-resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent}.excel-col-resizer:hover::after,.excel-col-resizer.dragging::after{background:#087f70}.excel-preview-table tbody tr:first-child>td,.excel-preview-table tbody tr:first-child>th{background:#fff}.excel-preview-table tbody tr:first-child>.excel-rownum{background:#edf1f4}.excel-preview-note{display:flex;align-items:center;justify-content:space-between;gap:12px}.excel-load-more{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
-    @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.dashboardhead{align-items:flex-start}.authwrap{min-height:calc(100vh - 100px)}}
-    @media(max-width:560px){.shell{padding:0 15px}.topbar{height:62px}.main{padding:25px 0 42px}.authcard{padding:25px 20px;border-radius:16px}.dashboardhead{display:block}.userchip{margin-top:15px;max-width:100%;width:max-content}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat small{font-size:9px}.stat strong{font-size:21px}.panel{padding:16px}.tab{padding-left:8px;padding-right:8px;font-size:11px}.topright .onlinewrap{display:none}.h1{font-size:28px}}
-
-    /* DOCFLOW preview: worksheet headings and row numbers scroll normally; nothing is frozen. */
-    .excel-preview-table thead th{position:static!important;top:auto!important;left:auto!important;z-index:auto!important}
-    .excel-preview-table th.excel-colhead{position:relative!important;top:auto!important;left:auto!important;z-index:1!important}
-    .excel-preview-table th.excel-rownum,.excel-preview-table tbody tr:first-child>td,.excel-preview-table tbody tr:first-child>th{position:static!important;top:auto!important;left:auto!important;z-index:auto!important}
-    .excel-preview-table tbody tr:first-child>td{background:#fff}
-    .excel-preview-table tbody tr:first-child>.excel-rownum{background:#f3f6f7}
-    .excel-load-more-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;background:#fff8e5;border-bottom:1px solid #f0dfb4;color:#85611b;font:10px/1.4 Arial,sans-serif}
-    .excel-load-more-wrap button{border:1px solid #cbd5df;background:#fff;border-radius:7px;padding:6px 10px;color:#334155;font-weight:700;cursor:pointer;white-space:nowrap}
-    .sender-preview-notice{font-size:11px;line-height:1.5;color:#526071;background:#f1f6f8;border:1px solid #dbe5ea;border-radius:9px;padding:9px 11px;margin-top:10px}
-    .docflow-dialog-overlay{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,25,38,.58);backdrop-filter:blur(3px)}
-    .docflow-dialog-overlay.hidden{display:none!important}
-    .docflow-dialog{width:min(430px,100%);background:#fff;border:1px solid #e1e8ed;border-radius:18px;box-shadow:0 24px 80px rgba(6,20,32,.30);overflow:hidden;animation:docflowDialogIn .16s ease-out}
-    @keyframes docflowDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-    .docflow-dialog-top{display:flex;align-items:center;gap:11px;padding:18px 20px 13px}
-    .docflow-dialog-mark{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#0b806f,#15a58f);font-weight:850}
-    .docflow-dialog-heading{min-width:0;flex:1}
-    .docflow-dialog-heading strong{display:block;font-size:14px;color:#182230}
-    .docflow-dialog-heading small{display:block;margin-top:3px;font-size:9px;letter-spacing:.14em;font-weight:800;color:#84909d}
-    .docflow-dialog-message{padding:3px 20px 20px;color:#526071;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-    .docflow-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:13px 20px 18px;border-top:1px solid #edf1f3;background:#fafcfd}
-    .docflow-dialog-actions .btn{min-width:94px}
-    .docflow-dialog-actions .hidden{display:none!important}
-    @media(max-width:480px){.docflow-dialog{border-radius:15px}.docflow-dialog-top{padding:16px 16px 11px}.docflow-dialog-message{padding:3px 16px 17px}.docflow-dialog-actions{padding:12px 16px 15px}}
-
-    .friends-manager{border:1px solid var(--line);border-radius:12px;padding:13px;background:#f8fafb;margin-bottom:12px}
-    .friends-manager h3{font-size:13px;margin:0 0 5px}.friends-manager p{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.5}
-    .friend-add-row{display:flex;gap:8px}.friend-add-row input{min-width:0;flex:1;border:1px solid #dce3e9;border-radius:9px;padding:10px;font-size:12px;outline:none}
-    .friend-add-row .btn{padding:9px 12px;font-size:11px;white-space:nowrap}
-    .friend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff}
-    .friend-row strong{display:block;font-size:12px}.friend-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px;overflow-wrap:anywhere}
-    .friend-row .btn{padding:7px 9px;font-size:10px;flex:none}
-    .job-state{margin-top:9px;padding:8px 10px;border-radius:9px;background:#f3f6f8;color:#506273;font-size:11px;line-height:1.5}
-    .job-state strong{color:#263747}
-    .job-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-    .job-actions .btn{padding:8px 11px;font-size:11px}
-    .status.finished{background:#e9f1ff;color:#2857a5}
-    @media(max-width:560px){.friend-add-row{flex-direction:column}.friend-add-row .btn{width:100%}.friend-row{align-items:flex-start}}
+    :root {
+      --navy: #14233b;
+      --navy-2: #1d3456;
+      --blue: #2857a4;
+      --blue-light: #eaf1fc;
+      --ink: #1e293b;
+      --muted: #697586;
+      --line: #e2e8f0;
+      --surface: #ffffff;
+      --page: #f4f6fa;
+      --success: #147a52;
+      --danger: #b42318;
+      --shadow: 0 12px 34px rgba(17, 34, 59, .07);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      background: linear-gradient(115deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 22px 22px 28px;
+    }
+    .topbar-inner, .page-wrap { width: min(1080px, calc(100% - 36px)); margin: 0 auto; }
+    .brand-row { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 44px; height: 44px;
+      border-radius: 13px; background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.18); font-weight: 800; font-size: 19px;
+    }
+    .brand-title { margin: 0; font-size: 19px; font-weight: 760; letter-spacing: -.02em; }
+    .brand-subtitle { margin: 2px 0 0; color: #c4d1e5; font-size: 13px; }
+    .hero { padding: 30px 0 4px; }
+    .eyebrow { color: #9fb7dc; text-transform: uppercase; letter-spacing: .13em; font-size: 11px; font-weight: 800; }
+    .hero h1 { margin: 7px 0 7px; font-size: clamp(27px, 4vw, 38px); line-height: 1.12; letter-spacing: -.035em; }
+    .hero p { margin: 0; max-width: 640px; color: #d0daea; font-size: 14px; }
+    .page-wrap { padding: 25px 0 60px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 18px; }
+    .connection { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #aab4c2; }
+    .dot.online { background: #22a06b; box-shadow: 0 0 0 3px rgba(34,160,107,.12); }
+    .ghost-button {
+      border: 1px solid var(--line); background: #fff; color: #344054;
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    }
+    .ghost-button:hover { border-color: #b9c8dc; background: #f9fbff; }
+    .layout { display: grid; grid-template-columns: minmax(300px, .82fr) minmax(0, 1.18fr); gap: 20px; align-items: start; }
+    .panel {
+      background: var(--surface); border: 1px solid #e8edf4; border-radius: 17px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .panel-head { padding: 20px 21px 15px; border-bottom: 1px solid #edf1f6; }
+    .panel-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .panel-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .panel-body { padding: 20px 21px 22px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin: 0 0 7px; color: #344054; font-size: 12px; font-weight: 750; }
+    .field input, .field textarea, .search-input {
+      display: block; width: 100%; border: 1px solid #d8e0ea; background: #fff;
+      color: var(--ink); border-radius: 10px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .field input { height: 44px; padding: 0 12px; }
+    .field textarea { min-height: 190px; resize: vertical; padding: 11px 12px; line-height: 1.55; }
+    .field input:focus, .field textarea:focus, .search-input:focus {
+      border-color: #7397cf; box-shadow: 0 0 0 3px rgba(40,87,164,.11);
+    }
+    .hint { margin: 6px 0 0; color: #8994a3; font-size: 11px; }
+    .primary-button {
+      width: 100%; min-height: 46px; border: 0; border-radius: 11px;
+      background: var(--blue); color: #fff; font-size: 13px; font-weight: 800;
+      box-shadow: 0 5px 12px rgba(40,87,164,.18); transition: transform .15s, background .15s;
+    }
+    .primary-button:hover { background: #204b91; transform: translateY(-1px); }
+    .primary-button:disabled { opacity: .6; cursor: wait; transform: none; }
+    .list-panel { min-height: 430px; }
+    .list-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+    .count-pill { flex: 0 0 auto; padding: 5px 9px; border-radius: 20px; background: var(--blue-light); color: #2857a4; font-size: 11px; font-weight: 800; }
+    .search-wrap { position: relative; margin-top: 16px; }
+    .search-wrap svg { position: absolute; width: 17px; height: 17px; left: 12px; top: 12px; color: #8a97a8; pointer-events: none; }
+    .search-input { height: 42px; padding: 0 13px 0 39px; font-size: 13px; }
+    .rules-list { padding: 6px 21px 20px; }
+    .rule-card { padding: 17px 0 18px; border-bottom: 1px solid #edf1f6; }
+    .rule-card:last-child { border-bottom: 0; }
+    .rule-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 7px; }
+    .rule-date { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 11px; font-weight: 650; }
+    .rule-index { color: #9aa5b3; font-size: 10px; font-weight: 750; }
+    .rule-title { margin: 0 0 7px; font-size: 16px; line-height: 1.35; letter-spacing: -.015em; color: #1d2b40; overflow-wrap: anywhere; }
+    .rule-instructions { margin: 0; color: #536174; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .empty-state { padding: 58px 18px; text-align: center; color: #7b8796; }
+    .empty-icon { margin: 0 auto 12px; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: #f0f4fa; color: #6d83a3; font-size: 20px; }
+    .empty-state strong { display: block; color: #344054; font-size: 14px; margin-bottom: 4px; }
+    .empty-state span { font-size: 12px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
+      padding: 11px 15px; border-radius: 11px; background: #17263e; color: #fff;
+      box-shadow: 0 10px 30px rgba(10,20,35,.2); font-size: 12px; opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s; z-index: 20; max-width: min(90vw, 520px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { background: #8f241f; }
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+      padding: 20px; background: rgba(10,19,34,.7); backdrop-filter: blur(5px);
+    }
+    .login-card { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 25px 80px rgba(0,0,0,.25); }
+    .login-card .brand-mark { background: var(--navy); color: #fff; margin-bottom: 18px; }
+    .login-card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.025em; }
+    .login-card p { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+    .login-card .field { margin-bottom: 14px; }
+    .login-card .primary-button { margin-top: 4px; }
+    .login-error { display: none; color: var(--danger); font-size: 12px; margin: 10px 0 0; }
+    .footer-note { margin: 19px 0 0; color: #8a95a4; text-align: center; font-size: 11px; }
+    .hidden-frame { display: none; width: 0; height: 0; border: 0; }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      .list-panel { min-height: 300px; }
+      .field textarea { min-height: 155px; }
+    }
+    @media (max-width: 520px) {
+      .topbar { padding: 17px 0 24px; }
+      .topbar-inner, .page-wrap { width: min(100% - 26px, 1080px); }
+      .hero { padding-top: 25px; }
+      .hero h1 { font-size: 29px; }
+      .page-wrap { padding-top: 18px; }
+      .panel-head { padding: 17px 16px 13px; }
+      .panel-body { padding: 17px 16px 18px; }
+      .rules-list { padding: 4px 16px 16px; }
+      .status-row { align-items: flex-start; }
+      .rule-title { font-size: 15px; }
+      .rule-instructions { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="shell topinner">
-      <div class="brand"><div class="brandmark">D</div><div>DOCFLOW<small>DOCUMENT APPROVAL PORTAL</small></div></div>
-      <div class="topright"><span class="onlinewrap"><i class="online"></i>Secure workspace</span><button id="editDisplayNameBtn" class="btn btn-line hidden" type="button" onclick="openDisplayNameEditor()">Edit name</button><button id="changePasswordBtn" class="btn btn-line hidden" type="button" onclick="openPasswordChange()">Change password</button><button id="signOutBtn" class="btn btn-line hidden" type="button" onclick="signOut()">Sign out</button></div>
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div>
+          <p class="brand-title">Company Rules Register</p>
+          <p class="brand-subtitle">A central record of company instructions</p>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="eyebrow">Meeting decisions • Company standards</div>
+        <h1>Every rule, properly recorded.</h1>
+        <p>Save important instructions from each meeting and find them again by searching the rule title.</p>
+      </div>
     </div>
   </header>
 
-  <main class="shell main">
-    <section id="startupView" class="startup-wrap" aria-live="polite">
-      <div class="startup-card">
-        <div class="startup-mark">D</div>
-        <div class="eyebrow">DOCFLOW SECURE WORKSPACE</div>
-        <span class="startup-spinner" aria-hidden="true"></span>
-        <h2 class="startup-title" id="startupTitle">Starting DOCFLOW…</h2>
-        <p class="startup-text" id="startupMessage">Checking your saved sign-in and preparing your workspace.</p>
-        <div class="startup-actions hidden" id="startupActions">
-          <button class="btn btn-primary" type="button" onclick="initializeApp()">Retry</button>
-          <button class="btn btn-line" type="button" onclick="discardSavedSessionAndShowAuth()">Sign in instead</button>
-        </div>
-      </div>
-    </section>
-    <section id="authView" class="authwrap hidden">
-      <div class="authcard">
-        <div class="eyebrow">Employee workspace</div>
-        <h1 id="authTitle">Welcome to DOCFLOW</h1>
-        <p class="sub" id="authSubtitle">Sign in with your work email and password.</p>
-        <div id="authNotice" class="notice hidden"></div>
-        <div id="authStageEntry">
-          <div class="modebar" id="authModeBar"><button type="button" id="loginMode" class="active" onclick="setAuthMode('login')">Sign in</button><button type="button" id="registerMode" onclick="setAuthMode('register')">Create account</button></div>
-          <div class="field hidden" id="nameField"><label for="fullName">FULL NAME</label><input id="fullName" type="text" maxlength="100" autocomplete="name" placeholder="Your full name"></div>
-          <div class="field"><label for="email">WORK EMAIL ADDRESS</label><input id="email" type="email" maxlength="254" autocomplete="username" placeholder="name@company.com"></div>
-          <div class="field" id="passwordField"><label for="password" id="passwordLabel">PASSWORD</label><input id="password" type="password" maxlength="128" autocomplete="current-password" placeholder="Enter your password"></div>
-          <div class="field hidden" id="confirmPasswordField"><label for="confirmPassword">CONFIRM PASSWORD</label><input id="confirmPassword" type="password" maxlength="128" autocomplete="new-password" placeholder="Re-enter your password"></div>
-          <button class="btn btn-primary btn-block" id="authActionBtn" type="button" onclick="continueAuth()">Sign in</button>
-          <div class="auth-links" id="loginLinks"><button class="text-link" type="button" onclick="setAuthMode('forgot')">Forgot password?</button></div>
-          <div class="auth-links hidden" id="forgotLinks"><button class="text-link" type="button" onclick="setAuthMode('login')">← Back to sign in</button></div>
-          <p class="hint" id="authHint">Use your DOCFLOW password. Email OTP is only used for registration and password recovery.</p>
-        </div>
-        <div id="authStageOtp" class="hidden">
-          <div class="notice info" id="otpNoticeText">A verification code was sent to <strong id="otpTarget"></strong>.</div>
-          <div class="field"><label for="otpCode">SIX-DIGIT VERIFICATION CODE</label><input id="otpCode" class="otpinput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
-          <div id="resetPasswordFields" class="hidden">
-            <div class="field"><label for="resetNewPassword">NEW PASSWORD</label><input id="resetNewPassword" type="password" maxlength="128" autocomplete="new-password" placeholder="At least 10 characters"></div>
-            <div class="field"><label for="resetConfirmPassword">CONFIRM NEW PASSWORD</label><input id="resetConfirmPassword" type="password" maxlength="128" autocomplete="new-password" placeholder="Re-enter your new password"></div>
-          </div>
-          <button class="btn btn-primary btn-block" id="verifyOtpBtn" type="button" onclick="verifyOtp()">Verify and continue</button>
-          <div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-line" style="flex:1" type="button" onclick="backToEmail()">Back</button><button class="btn btn-soft" style="flex:1" type="button" onclick="resendOtp()">Resend code</button></div>
-          <p class="hint">For your security, never share this code with anyone.</p>
-        </div>
-        <div class="authfoot">Private document access · Password-protected employee accounts</div>
-      </div>
-    </section>
+  <main class="page-wrap">
+    <div class="status-row">
+      <div class="connection"><span id="connectionDot" class="dot"></span><span id="connectionText">Not connected</span></div>
+      <button class="ghost-button" id="lockButton" type="button" hidden>Lock app</button>
+    </div>
 
-    <section id="appView" class="hidden">
-      <div class="dashboardhead">
-        <div class="hero"><div class="eyebrow">Your workspace</div><h1 class="h1">Document approvals</h1><p class="sub">Submit a file for review or check documents assigned to you.</p></div>
-        <div class="userchip"><div class="avatar" id="userAvatar">U</div><div><strong id="userName">Employee</strong><small id="userEmail">user@email.com</small></div></div>
-      </div>
-      <div class="stats">
-        <div class="stat"><small>MY SUBMISSIONS</small><strong id="statSubmitted">0</strong></div>
-        <div class="stat"><small>WAITING FOR REVIEW</small><strong id="statPending">0</strong></div>
-        <div class="stat"><small>ASSIGNED TO ME</small><strong id="statAssigned">0</strong></div>
-      </div>
-      <div class="layout">
-        <aside class="panel">
-          <h2>Submit a document</h2>
-          <p class="panelintro">Upload your file and select a registered DOCFLOW co-worker to review it.</p>
-          <form id="uploadForm" onsubmit="submitDocument(event)">
-            <div class="field"><label>DOCUMENT FILE</label><label class="uploadzone" for="fileInput"><div class="uploadicon">↑</div><strong>Choose a file to upload</strong><span>PDF, Word, Excel, PowerPoint, images or other files · Max 50 MB</span><div class="filepicked" id="filePicked">No file selected</div></label><input id="fileInput" type="file" hidden onchange="fileChanged()"></div>
-            <div class="field"><label for="reviewerEmail">REVIEWER EMAIL</label><input id="reviewerEmail" type="email" required maxlength="254" placeholder="coworker@company.com"><div class="mutedsmall" style="margin-top:6px">The reviewer must register for DOCFLOW first.</div></div>
-            <div class="field"><label for="uploaderNote">NOTE TO REVIEWER (OPTIONAL)</label><textarea id="uploaderNote" maxlength="1500" placeholder="Add instructions or context for this document..."></textarea></div>
-            <div id="uploadNotice" class="notice hidden"></div>
-            <button type="submit" class="btn btn-primary btn-block" id="uploadBtn">Submit for review</button>
-            <div class="progress hidden" id="uploadProgress"><span id="uploadProgressBar"></span></div>
+    <div class="layout" id="appContent" hidden>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Add a new company rule</h2>
+          <p>Record the instruction and the meeting date it came from.</p>
+        </div>
+        <div class="panel-body">
+          <form id="ruleForm">
+            <div class="field">
+              <label for="ruleTitle">Title</label>
+              <input id="ruleTitle" name="title" type="text" maxlength="160" placeholder="e.g. Staff Attendance and Punctuality" required>
+            </div>
+            <div class="field">
+              <label for="meetingAt">Meeting date and time</label>
+              <input id="meetingAt" name="meetingAt" type="datetime-local" required>
+            </div>
+            <div class="field">
+              <label for="ruleInstructions">Instructions</label>
+              <textarea id="ruleInstructions" name="instructions" maxlength="30000" placeholder="Write the complete company rule or instruction here..." required></textarea>
+              <p class="hint">Keep the instruction clear and complete. Line breaks are preserved.</p>
+            </div>
+            <button class="primary-button" id="saveButton" type="submit">Save company rule</button>
           </form>
-          <div class="divider"></div>
-          <div class="pill"><i class="dot"></i> Your files remain private until access is authorized.</div>
-        </aside>
+        </div>
+      </section>
 
-        <section class="panel">
-          <div class="tabrow"><button class="tab active" type="button" data-tab="submitted" onclick="switchTab('submitted')">My submissions</button><button class="tab" type="button" data-tab="assigned" onclick="switchTab('assigned')">For my review</button><button class="tab" type="button" data-tab="collaborating" onclick="switchTab('collaborating')">My jobs</button><button class="tab" type="button" data-tab="friends" onclick="switchTab('friends')">Friends</button></div>
-          <div class="listhead"><h2 id="listTitle">My submissions</h2><span class="count" id="listCount">0 files</span></div>
-          <div id="documentList" class="doclist"><div class="empty"><b>No documents yet</b>Your submitted documents will appear here.</div></div>
-        </section>
-      </div>
-    </section>
-    <div class="footer">DOCFLOW · Independent employee document approval workspace</div>
+      <section class="panel list-panel">
+        <div class="panel-head">
+          <div class="list-head">
+            <div>
+              <h2>Saved company rules</h2>
+              <p>Newest meeting date appears first.</p>
+            </div>
+            <span class="count-pill" id="ruleCount">0 rules</span>
+          </div>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+            <input id="titleSearch" class="search-input" type="search" placeholder="Search by rule title..." autocomplete="off" aria-label="Search by rule title">
+          </div>
+        </div>
+        <div class="rules-list" id="rulesList" aria-live="polite">
+          <div class="empty-state"><div class="empty-icon">⌕</div><strong>Loading saved rules</strong><span>Your Google Sheet records will appear here.</span></div>
+        </div>
+      </section>
+    </div>
+    <p class="footer-note">Company Rules Register · Records are stored in your connected Google Sheet.</p>
   </main>
 
-  <div id="displayNameOverlay" class="password-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="displayNameDialogTitle">
-    <section class="password-dialog">
-      <header class="password-dialog-head">
-        <div><div class="eyebrow">Your DOCFLOW profile</div><h2 id="displayNameDialogTitle">Change display name</h2><p id="displayNameEmail" class="preview-meta"></p></div>
-        <button class="btn btn-line preview-close" type="button" aria-label="Close" onclick="closeDisplayNameEditor()">✕</button>
-      </header>
-      <div class="password-dialog-body">
-        <div id="displayNameNotice" class="notice hidden"></div>
-        <p class="sub" style="margin-bottom:16px">Choose the name or nickname other DOCFLOW users will see. This updates your name across document submissions, reviews, friends and job activities.</p>
-        <div class="field"><label for="displayNameInput">DISPLAY NAME / NICKNAME</label><input id="displayNameInput" type="text" maxlength="50" autocomplete="nickname" placeholder="Enter the name you want others to see"></div>
-        <p class="hint" style="margin-top:-5px;margin-bottom:15px">Use 2–50 characters. Your login email and password will not change.</p>
-        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-          <button class="btn btn-line" type="button" onclick="closeDisplayNameEditor()">Cancel</button>
-          <button class="btn btn-primary" id="saveDisplayNameBtn" type="button" onclick="saveDisplayName()">Save display name</button>
-        </div>
+  <div class="login-overlay" id="loginOverlay">
+    <form class="login-card" id="loginForm">
+      <div class="brand-mark" aria-hidden="true">R</div>
+      <h2>Access the rules register</h2>
+      <p>Enter the company access PIN to open the saved rules and add new instructions.</p>
+      <div class="field">
+        <label for="accessPin">Access PIN</label>
+        <input id="accessPin" type="password" autocomplete="current-password" placeholder="Enter your access PIN" required>
       </div>
-    </section>
+      <button class="primary-button" id="loginButton" type="submit">Connect to rules register</button>
+      <div class="login-error" id="loginError" role="alert"></div>
+    </form>
   </div>
 
-  <div id="passwordOverlay" class="password-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="passwordDialogTitle">
-    <section class="password-dialog">
-      <header class="password-dialog-head"><div><div class="eyebrow">Account security</div><h2 id="passwordDialogTitle">Change password</h2><p id="changePasswordEmail" class="preview-meta"></p></div><button class="btn btn-line preview-close" type="button" aria-label="Close" onclick="closePasswordChange()">✕</button></header>
-      <div class="password-dialog-body">
-        <div id="passwordChangeNotice" class="notice hidden"></div>
-        <p class="sub" style="margin-bottom:16px">We will email a one-time verification code before changing your password.</p>
-        <div id="passwordChangeRequestStage"><button class="btn btn-primary btn-block" id="sendPasswordOtpBtn" type="button" onclick="sendPasswordChangeOtp()">Email me a verification code</button></div>
-        <div id="passwordChangeVerifyStage" class="hidden">
-          <div class="field"><label for="changePasswordOtp">SIX-DIGIT VERIFICATION CODE</label><input id="changePasswordOtp" class="otpinput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></div>
-          <div class="field"><label for="changeNewPassword">NEW PASSWORD</label><input id="changeNewPassword" type="password" maxlength="128" autocomplete="new-password" placeholder="At least 10 characters"></div>
-          <div class="field"><label for="changeConfirmPassword">CONFIRM NEW PASSWORD</label><input id="changeConfirmPassword" type="password" maxlength="128" autocomplete="new-password" placeholder="Re-enter your new password"></div>
-          <button class="btn btn-primary btn-block" id="savePasswordBtn" type="button" onclick="completePasswordChange()">Verify code and change password</button>
-          <button class="btn btn-soft btn-block" style="margin-top:9px" type="button" onclick="resendPasswordChangeOtp()">Resend verification code</button>
-        </div>
-      </div>
-    </section>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <iframe class="hidden-frame" id="gasApiFrame" name="gasApiFrame" title="Google Apps Script response"></iframe>
 
-  <div id="previewOverlay" class="preview-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-    <section class="preview-dialog">
-      <header class="preview-header">
-        <div class="preview-heading">
-          <div class="eyebrow">Secure document preview</div>
-          <h2 id="previewTitle">Document preview</h2>
-          <p id="previewMeta" class="preview-meta">Preparing secure preview…</p>
-        </div>
-        <div class="preview-header-actions">
-          <button id="previewDownloadBtn" class="btn btn-success" type="button" disabled>↓ Download original</button>
-          <button class="btn btn-line preview-close" type="button" aria-label="Close preview" onclick="closePreview()">✕</button>
-        </div>
-      </header>
-      <div id="previewToolbar" class="preview-toolbar"><span id="previewHint">Loading file preview…</span><span class="preview-readonly">READ-ONLY PREVIEW</span></div>
-      <div id="previewSpreadsheetTools" class="preview-spreadsheet-tools hidden">
-        <div class="preview-layout-summary"><strong>PAGE LAYOUT PREVIEW</strong><span id="previewPageInfo">Workbook layout</span></div>
-        <div class="preview-zoom-tools" aria-label="Spreadsheet zoom controls">
-          <button id="previewZoomOut" type="button" title="Zoom out" aria-label="Zoom out">−</button>
-          <span id="previewZoomLabel" aria-live="polite">100%</span>
-          <button id="previewZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-          <button id="previewZoomReset" type="button" title="Reset zoom">100%</button>
-        </div>
-      </div>
-      <nav id="previewTabs" class="preview-tabs hidden" aria-label="Workbook sheets"></nav>
-      <div id="previewBody" class="preview-body"><div class="preview-loading"><span class="spinner preview-spinner"></span> Loading secure file preview…</div></div>
-      <footer class="preview-footer">Preview is for checking only. Download the original file to inspect it in its native desktop application.</footer>
-    </section>
-  </div>
-
-  <div id="docflowDialogOverlay" class="docflow-dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="docflowDialogTitle" aria-describedby="docflowDialogMessage">
-    <section class="docflow-dialog">
-      <header class="docflow-dialog-top">
-        <div class="docflow-dialog-mark">D</div>
-        <div class="docflow-dialog-heading"><strong id="docflowDialogTitle">DOCFLOW</strong><small>DOCUMENT APPROVAL PORTAL</small></div>
-      </header>
-      <div id="docflowDialogMessage" class="docflow-dialog-message"></div>
-      <footer class="docflow-dialog-actions">
-        <button id="docflowDialogCancel" class="btn btn-line hidden" type="button">Cancel</button>
-        <button id="docflowDialogConfirm" class="btn btn-primary" type="button">OK</button>
-      </footer>
-    </section>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Full SheetJS build is required for legacy .xls workbooks as well as .xlsx and .csv. -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
-    // GitHub Pages / Vercel frontend configuration. The publishable key is safe for browser use.
-    const SUPABASE_URL = 'https://zjuivpsvhuzceltszjut.supabase.co';
-    const SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqdWl2cHN2aHV6Y2VsdHN6anV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzMTIxMzgsImV4cCI6MjEwODg4ODEzOH0.GMVnYeLVmzYKcESEgN038npchPb09k-TFxC5tDetbKU';
-    const DOCFLOW_BUCKET = 'docflow-private-files';
-    const MAX_FILE_BYTES = 50 * 1024 * 1024;
-    let browserSupabase = null;
+    // IMPORTANT: Replace this with your deployed Apps Script Web App URL ending in /exec.
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw8VK28u8_vW8QnY3ZKPKjb59TqWHfNFS7SsqRz_W9ZMwHKtestG8OxQ6KgbBL29OdZ/exec';
 
-    function getBrowserSupabase() {
-      if (SUPABASE_PUBLIC_KEY.includes('PASTE_YOUR_')) {
-        throw new Error('Add your Supabase publishable (or anon) key near the top of index.html before using DOCFLOW.');
-      }
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        throw new Error('The Supabase JavaScript library did not load. Check your internet connection and refresh.');
-      }
-      if (!browserSupabase) {
-        browserSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
-          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-        });
-      }
-      return browserSupabase;
+    const state = {
+      pin: '',
+      rules: [],
+      requestCounter: 0,
+      pending: new Map(),
+      searchTimer: null,
+      toastTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function makeRequestId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      state.requestCounter += 1;
+      return Date.now().toString(36) + '-' + state.requestCounter.toString(36) + '-' + Math.random().toString(36).slice(2);
     }
-    let authMode = 'login';
-    let otpPending = false;
-    let otpPurpose = '';
-    let sessionToken = localStorage.getItem('docflow_session') || '';
-    let currentUser = null;
-    let dashboardData = { submitted: [], assigned: [], collaborating: [], friends: [] };
-    let activeTab = 'submitted';
-    let activePreviewId = '';
-    let activeWorkbook = null;
-    let activePreviewScale = 1;
-    let activePreviewSheetIndex = 0;
-    let activePreviewRenderState = null;
-    let activePreviewIsSender = false;
-    let activePreviewCanDownload = false;
-    let previewRequestNumber = 0;
-    let dashboardSyncTimer = null;
-    let dashboardSyncBusy = false;
-    let dashboardMutationDepth = 0;
-    let dashboardSnapshotKey = '';
-    // Keep only the most recently previewed workbook in memory for instant repeat opens.
-    let cachedPreviewWorkbook = null;
-    const DOCFLOW_XLSX_CDN = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 
+    function apiRequest(action, values = {}) {
+      return new Promise((resolve, reject) => {
+        if (!API_URL || API_URL.indexOf('PASTE_YOUR_') === 0) {
+          reject(new Error('Add your Apps Script Web App URL to index.html before publishing it on GitHub.'));
+          return;
+        }
+        const requestId = makeRequestId();
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = API_URL;
+        form.target = 'gasApiFrame';
+        form.enctype = 'application/x-www-form-urlencoded';
+        form.style.display = 'none';
 
-    // Shared display helpers used by the document cards and secure preview.
-    // Keep all dynamic text escaped before inserting it into HTML.
+        const fields = Object.assign({}, values, {
+          action,
+          pin: state.pin,
+          requestId
+        });
+        Object.entries(fields).forEach(([name, value]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = name;
+          input.value = value == null ? '' : String(value);
+          form.appendChild(input);
+        });
+
+        const timeout = window.setTimeout(() => {
+          state.pending.delete(requestId);
+          reject(new Error('The server did not respond. Check your connection and Apps Script deployment URL.'));
+        }, 30000);
+        state.pending.set(requestId, { resolve, reject, timeout });
+        document.body.appendChild(form);
+        form.submit();
+        window.setTimeout(() => form.remove(), 1500);
+      });
+    }
+
+    window.addEventListener('message', (event) => {
+      // The Apps Script HTML response may be nested inside Google's sandbox frame.
+      // Its request ID is unguessable and is matched to this exact pending request.
+      const message = event.data;
+      if (!message || message.type !== 'COMPANY_RULES_RESPONSE' || !message.requestId) return;
+      const pending = state.pending.get(message.requestId);
+      if (!pending) return;
+      window.clearTimeout(pending.timeout);
+      state.pending.delete(message.requestId);
+      pending.resolve(message.result);
+    });
+
+    function setConnected(connected) {
+      $('connectionDot').classList.toggle('online', connected);
+      $('connectionText').textContent = connected ? 'Connected to Google Sheets' : 'Not connected';
+      $('lockButton').hidden = !connected;
+    }
+
+    function showToast(message, isError = false) {
+      const toast = $('toast');
+      toast.textContent = message;
+      toast.classList.toggle('error', isError);
+      toast.classList.add('show');
+      window.clearTimeout(state.toastTimer);
+      state.toastTimer = window.setTimeout(() => toast.classList.remove('show'), 3400);
+    }
+
+    function setDefaultMeetingDate() {
+      const now = new Date();
+      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      $('meetingAt').value = local.toISOString().slice(0, 16);
+    }
+
+    function formatMeetingDate(value) {
+      if (!value) return 'Date not provided';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return new Intl.DateTimeFormat('en-PH', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      }).format(date);
+    }
+
     function escapeHtml(value) {
-      return String(value == null ? '' : value).replace(/[&<>\"']/g, character => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '\"': '&quot;',
-        "'": '&#39;'
+      return String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       })[character]);
     }
 
-    function fileExt(fileName) {
-      const name = String(fileName == null ? '' : fileName).trim();
-      const dot = name.lastIndexOf('.');
-      if (dot <= 0 || dot === name.length - 1) return 'FILE';
-      return name.slice(dot + 1).toUpperCase();
+    function sortRules(rules) {
+      return [...rules].sort((a, b) => String(b.meetingAt).localeCompare(String(a.meetingAt)));
     }
 
-    function formatDate(value) {
-      if (!value) return '—';
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return '—';
-      return date.toLocaleString('en-PH', {
-        year: 'numeric', month: 'short', day: '2-digit',
-        hour: '2-digit', minute: '2-digit'
+    function renderRules() {
+      const query = $('titleSearch').value.trim().toLocaleLowerCase();
+      const filtered = sortRules(state.rules).filter((rule) => {
+        return !query || String(rule.title || '').toLocaleLowerCase().includes(query);
       });
-    }
+      $('ruleCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'rule' : 'rules'}`;
+      const list = $('rulesList');
 
-    function statusBadge(status) {
-      const value = String(status == null ? 'pending' : status).trim().toLowerCase();
-      const knownStatuses = ['pending', 'uploading', 'approved', 'rejected', 'finished'];
-      const cssStatus = knownStatuses.includes(value) ? value : 'pending';
-      const label = value ? value.replace(/[_-]+/g, ' ') : 'pending';
-      return '<span class="status ' + cssStatus + '">' + escapeHtml(label) + '</span>';
-    }
-
-    // App-owned dialogs replace browser alert()/confirm() boxes, which display the website URL.
-    let docflowDialogResolver = null;
-    function closeDocflowDialog(value) {
-      const overlay = document.getElementById('docflowDialogOverlay');
-      if (overlay) overlay.classList.add('hidden');
-      const resolve = docflowDialogResolver;
-      docflowDialogResolver = null;
-      if (resolve) resolve(value);
-    }
-    function showDocflowDialog(message, options = {}) {
-      const overlay = document.getElementById('docflowDialogOverlay');
-      const title = document.getElementById('docflowDialogTitle');
-      const messageEl = document.getElementById('docflowDialogMessage');
-      const cancelBtn = document.getElementById('docflowDialogCancel');
-      const confirmBtn = document.getElementById('docflowDialogConfirm');
-      const isConfirm = options.confirm === true;
-      if (docflowDialogResolver) closeDocflowDialog(false);
-      title.textContent = options.title || (isConfirm ? 'Please confirm' : 'DOCFLOW notice');
-      messageEl.textContent = String(message == null ? '' : message);
-      cancelBtn.classList.toggle('hidden', !isConfirm);
-      cancelBtn.textContent = options.cancelLabel || 'Cancel';
-      confirmBtn.textContent = options.confirmLabel || (isConfirm ? 'Continue' : 'OK');
-      confirmBtn.className = 'btn ' + (options.danger ? 'btn-danger' : 'btn-primary');
-      overlay.classList.remove('hidden');
-      return new Promise(resolve => {
-        docflowDialogResolver = resolve;
-        confirmBtn.onclick = () => closeDocflowDialog(true);
-        cancelBtn.onclick = () => closeDocflowDialog(false);
-        overlay.onclick = event => { if (event.target === overlay) closeDocflowDialog(false); };
-        confirmBtn.focus();
-      });
-    }
-    function showDocflowAlert(message, title = 'DOCFLOW notice') {
-      return showDocflowDialog(message, { title, confirm: false, confirmLabel: 'OK' });
-    }
-    function showDocflowConfirm(message, title = 'Confirm action', options = {}) {
-      return showDocflowDialog(message, { ...options, title, confirm: true });
-    }
-
-    async function apiCall(action, payload = {}) {
-      if (!SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY.includes('PASTE_YOUR_')) {
-        throw new Error('Configure the Supabase publishable key in index.html before using DOCFLOW.');
-      }
-      const response = await fetch(SUPABASE_URL + '/functions/v1/docflow-api', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_PUBLIC_KEY
-        },
-        body: JSON.stringify({ action, payload })
-      });
-      let result;
-      try { result = await response.json(); }
-      catch (ignored) { throw new Error('DOCFLOW returned an unreadable response. Check that the Edge Function is deployed.'); }
-      if (!response.ok || !result || result.ok !== true) {
-        const serverMessage = result && result.message ? result.message : 'The DOCFLOW server returned an unexpected response.';
-        if (action === 'claimDocumentJob' && payload.claimAsOwner === true && /only a friend added by the document owner can accept this job/i.test(serverMessage)) {
-          throw new Error('The deployed DOCFLOW backend still blocks the document sender. The webpage is sending the owner-claim request, but docflow-api must be updated to allow the authenticated document owner to accept their own approved job.');
-        }
-        throw new Error(serverMessage);
-      }
-      return result.data;
-    }
-
-    function showNotice(id, message, type='error') {
-      const el = document.getElementById(id);
-      el.textContent = message;
-      el.className = 'notice ' + type;
-    }
-    function hideNotice(id) { const el=document.getElementById(id); el.className='notice hidden'; el.textContent=''; }
-    function setBusy(buttonId, busy, busyText) {
-      const b=document.getElementById(buttonId);
-      if (!b.dataset.original) b.dataset.original=b.textContent;
-      b.disabled=busy;
-      b.innerHTML=busy ? '<span class="spinner"></span> ' + (busyText || 'Please wait...') : b.dataset.original;
-    }
-    function setAuthMode(mode) {
-      authMode = mode;
-      otpPurpose = '';
-      document.getElementById('authStageEntry').classList.remove('hidden');
-      document.getElementById('authStageOtp').classList.add('hidden');
-      document.getElementById('authModeBar').classList.toggle('hidden', mode === 'forgot');
-      document.getElementById('loginMode').classList.toggle('active', mode === 'login');
-      document.getElementById('registerMode').classList.toggle('active', mode === 'register');
-      document.getElementById('nameField').classList.toggle('hidden', mode !== 'register');
-      document.getElementById('passwordField').classList.toggle('hidden', mode === 'forgot');
-      document.getElementById('confirmPasswordField').classList.toggle('hidden', mode !== 'register');
-      document.getElementById('loginLinks').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('forgotLinks').classList.toggle('hidden', mode !== 'forgot');
-      const title = mode === 'register' ? 'Create your DOCFLOW account' : mode === 'forgot' ? 'Reset your password' : 'Welcome to DOCFLOW';
-      const subtitle = mode === 'register' ? 'Verify your work email once, then sign in with your password.' : mode === 'forgot' ? 'Verify your work email and choose a new password.' : 'Sign in with your work email and password.';
-      document.getElementById('authTitle').textContent = title;
-      document.getElementById('authSubtitle').textContent = subtitle;
-      document.getElementById('authActionBtn').textContent = mode === 'register' ? 'Create account · send OTP' : mode === 'forgot' ? 'Send password reset code' : 'Sign in';
-      document.getElementById('passwordLabel').textContent = mode === 'register' ? 'CREATE PASSWORD' : 'PASSWORD';
-      document.getElementById('password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
-      document.getElementById('authHint').textContent = mode === 'register'
-        ? 'A six-digit OTP is sent only to verify your email during registration. Use a password of at least 10 characters.'
-        : mode === 'forgot'
-          ? 'A six-digit OTP is sent only for password recovery. It expires after 10 minutes.'
-          : 'Normal sign-in uses your password and does not send an email OTP. OTP is reserved for registration and password recovery.';
-      hideNotice('authNotice');
-    }
-
-    function backToEmail() {
-      otpPending = false;
-      document.getElementById('authStageEntry').classList.remove('hidden');
-      document.getElementById('authStageOtp').classList.add('hidden');
-      document.getElementById('resetPasswordFields').classList.add('hidden');
-      hideNotice('authNotice');
-    }
-
-    function passwordLooksValid(password) {
-      return typeof password === 'string' && password.length >= 10 && password.length <= 128;
-    }
-
-    async function continueAuth() {
-      if (authMode === 'login') return signInWithPassword();
-      if (authMode === 'register') return requestAuthOtp('register');
-      if (authMode === 'forgot') return requestAuthOtp('reset_password');
-    }
-
-    async function signInWithPassword() {
-      hideNotice('authNotice');
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      if (!email) return showNotice('authNotice', 'Enter your work email address.');
-      if (!password) return showNotice('authNotice', 'Enter your password.');
-      setBusy('authActionBtn', true, 'Signing in...');
-      try {
-        const result = await apiCall('passwordLogin', { email, password });
-        sessionToken = result.token;
-        localStorage.setItem('docflow_session', sessionToken);
-        currentUser = result.user;
-        document.getElementById('password').value = '';
-        await loadDashboard();
-      } catch (err) {
-        showNotice('authNotice', err.message);
-      } finally {
-        setBusy('authActionBtn', false);
-        document.getElementById('authActionBtn').textContent = authMode === 'register' ? 'Create account · send OTP' : authMode === 'forgot' ? 'Send password reset code' : 'Sign in';
-      }
-    }
-
-    async function requestAuthOtp(purpose, token = '') {
-      hideNotice('authNotice');
-      const email = document.getElementById('email').value.trim();
-      const fullName = document.getElementById('fullName').value.trim();
-      if (!email) return showNotice('authNotice', 'Enter your work email address.');
-      if (purpose === 'register') {
-        const password = document.getElementById('password').value;
-        const confirm = document.getElementById('confirmPassword').value;
-        if (fullName.length < 2) return showNotice('authNotice', 'Enter your full name.');
-        if (!passwordLooksValid(password)) return showNotice('authNotice', 'Your password must be 10 to 128 characters.');
-        if (password !== confirm) return showNotice('authNotice', 'The passwords do not match.');
-      }
-      setBusy('authActionBtn', true, 'Sending code...');
-      try {
-        await apiCall('requestOtp', { email, fullName, purpose, ...(token ? { token } : {}) });
-        otpPurpose = purpose;
-        otpPending = true;
-        document.getElementById('otpTarget').textContent = email;
-        document.getElementById('otpNoticeText').textContent = purpose === 'register'
-          ? 'Verify this email address to finish creating your account: ' + email
-          : 'Password reset code sent to: ' + email;
-        document.getElementById('resetPasswordFields').classList.toggle('hidden', purpose !== 'reset_password');
-        document.getElementById('verifyOtpBtn').textContent = purpose === 'register' ? 'Verify email and create account' : 'Verify code and set password';
-        document.getElementById('authStageEntry').classList.add('hidden');
-        document.getElementById('authStageOtp').classList.remove('hidden');
-        document.getElementById('otpCode').value = '';
-        document.getElementById('otpCode').focus();
-        showNotice('authNotice', purpose === 'register' ? 'Registration code sent. Sign-in will use your password after verification.' : 'Password reset code sent. Enter the code and your new password.', 'success');
-      } catch (err) {
-        showNotice('authNotice', err.message);
-      } finally {
-        setBusy('authActionBtn', false);
-        document.getElementById('authActionBtn').textContent = authMode === 'register' ? 'Create account · send OTP' : authMode === 'forgot' ? 'Send password reset code' : 'Sign in';
-      }
-    }
-
-    async function resendOtp() {
-      if (!otpPurpose) return;
-      const email = document.getElementById('email').value.trim();
-      const fullName = document.getElementById('fullName').value.trim();
-      try {
-        await apiCall('requestOtp', { email, fullName, purpose: otpPurpose });
-        showNotice('authNotice', 'A new verification code has been sent. Use the newest code.', 'success');
-      } catch (err) {
-        showNotice('authNotice', err.message);
-      }
-    }
-
-    async function verifyOtp() {
-      hideNotice('authNotice');
-      const code = document.getElementById('otpCode').value.trim();
-      if (!/^\d{6}$/.test(code)) return showNotice('authNotice', 'Enter the six-digit code.');
-      const payload = { email: document.getElementById('email').value.trim(), purpose: otpPurpose, code };
-      if (otpPurpose === 'register') {
-        payload.password = document.getElementById('password').value;
-      } else if (otpPurpose === 'reset_password') {
-        const password = document.getElementById('resetNewPassword').value;
-        const confirm = document.getElementById('resetConfirmPassword').value;
-        if (!passwordLooksValid(password)) return showNotice('authNotice', 'Your new password must be 10 to 128 characters.');
-        if (password !== confirm) return showNotice('authNotice', 'The new passwords do not match.');
-        payload.newPassword = password;
-      } else {
-        return showNotice('authNotice', 'This verification request has expired. Start again.');
-      }
-      setBusy('verifyOtpBtn', true, 'Verifying...');
-      try {
-        const result = await apiCall('verifyOtp', payload);
-        sessionToken = result.token;
-        localStorage.setItem('docflow_session', sessionToken);
-        currentUser = result.user;
-        ['password','confirmPassword','resetNewPassword','resetConfirmPassword','otpCode'].forEach(id => {
-          const el = document.getElementById(id); if (el) el.value = '';
-        });
-        otpPending = false;
-        otpPurpose = '';
-        await loadDashboard();
-      } catch (err) {
-        showNotice('authNotice', err.message);
-      } finally {
-        setBusy('verifyOtpBtn', false);
-      }
-    }
-
-    function openDisplayNameEditor() {
-      if (!currentUser || !sessionToken) return;
-      document.getElementById('displayNameEmail').textContent = currentUser.email || '';
-      document.getElementById('displayNameInput').value = currentUser.fullName || '';
-      hideNotice('displayNameNotice');
-      document.getElementById('displayNameOverlay').classList.remove('hidden');
-      window.setTimeout(() => document.getElementById('displayNameInput').focus(), 0);
-    }
-
-    function closeDisplayNameEditor() {
-      document.getElementById('displayNameOverlay').classList.add('hidden');
-      hideNotice('displayNameNotice');
-    }
-
-    function updateLocalDisplayNames() {
-      if (!currentUser) return;
-      const name = currentUser.fullName || currentUser.email;
-      const allDocs = [...dashboardData.submitted, ...dashboardData.assigned, ...dashboardData.collaborating];
-      allDocs.forEach(doc => {
-        if (doc.uploaded_by === currentUser.id) doc.uploader_name = name;
-        if (doc.reviewer_id === currentUser.id) doc.reviewer_name = name;
-        if (doc.job_claimed_by === currentUser.id) doc.job_claimed_by_name = name;
-      });
-      document.getElementById('userName').textContent = name;
-      document.getElementById('userAvatar').textContent = String(name).trim().charAt(0).toUpperCase() || 'U';
-      updateDashboardDisplay(true);
-    }
-
-    async function saveDisplayName() {
-      const input = document.getElementById('displayNameInput');
-      const name = String(input.value || '').trim().replace(/\s+/g, ' ');
-      if (name.length < 2 || name.length > 50) {
-        return showNotice('displayNameNotice', 'Your display name must be 2 to 50 characters.');
-      }
-      setBusy('saveDisplayNameBtn', true, 'Saving name...');
-      try {
-        const updated = await apiCall('updateProfileName', { token: sessionToken, fullName: name });
-        currentUser = { ...currentUser, ...updated };
-        currentUser.fullName = updated.fullName || name;
-        updateLocalDisplayNames();
-        closeDisplayNameEditor();
-        await showDocflowAlert('Your display name has been updated across DOCFLOW.', 'Profile updated');
-        void refreshDashboard({ silent: true });
-      } catch (err) {
-        showNotice('displayNameNotice', err.message || 'Could not update your display name.');
-      } finally {
-        setBusy('saveDisplayNameBtn', false);
-      }
-    }
-
-    function openPasswordChange() {
-      if (!currentUser || !sessionToken) return;
-      document.getElementById('changePasswordEmail').textContent = currentUser.email;
-      document.getElementById('passwordChangeRequestStage').classList.remove('hidden');
-      document.getElementById('passwordChangeVerifyStage').classList.add('hidden');
-      document.getElementById('changePasswordOtp').value = '';
-      document.getElementById('changeNewPassword').value = '';
-      document.getElementById('changeConfirmPassword').value = '';
-      hideNotice('passwordChangeNotice');
-      document.getElementById('passwordOverlay').classList.remove('hidden');
-    }
-
-    function closePasswordChange() {
-      document.getElementById('passwordOverlay').classList.add('hidden');
-      ['changePasswordOtp','changeNewPassword','changeConfirmPassword'].forEach(id => document.getElementById(id).value = '');
-      hideNotice('passwordChangeNotice');
-    }
-
-    async function sendPasswordChangeOtp() {
-      setBusy('sendPasswordOtpBtn', true, 'Sending code...');
-      try {
-        await apiCall('requestOtp', { email: currentUser.email, purpose: 'reset_password', token: sessionToken });
-        document.getElementById('passwordChangeRequestStage').classList.add('hidden');
-        document.getElementById('passwordChangeVerifyStage').classList.remove('hidden');
-        showNotice('passwordChangeNotice', 'Verification code sent to ' + currentUser.email + '.', 'success');
-      } catch (err) {
-        showNotice('passwordChangeNotice', err.message);
-      } finally {
-        setBusy('sendPasswordOtpBtn', false);
-      }
-    }
-
-    async function resendPasswordChangeOtp() {
-      try {
-        await apiCall('requestOtp', { email: currentUser.email, purpose: 'reset_password', token: sessionToken });
-        showNotice('passwordChangeNotice', 'A new verification code has been sent. Use the newest code.', 'success');
-      } catch (err) {
-        showNotice('passwordChangeNotice', err.message);
-      }
-    }
-
-    async function completePasswordChange() {
-      const code = document.getElementById('changePasswordOtp').value.trim();
-      const password = document.getElementById('changeNewPassword').value;
-      const confirm = document.getElementById('changeConfirmPassword').value;
-      if (!/^\d{6}$/.test(code)) return showNotice('passwordChangeNotice', 'Enter the six-digit verification code.');
-      if (!passwordLooksValid(password)) return showNotice('passwordChangeNotice', 'Your new password must be 10 to 128 characters.');
-      if (password !== confirm) return showNotice('passwordChangeNotice', 'The new passwords do not match.');
-      setBusy('savePasswordBtn', true, 'Updating password...');
-      try {
-        await apiCall('verifyOtp', { email: currentUser.email, purpose: 'reset_password', code, newPassword: password, token: sessionToken });
-        showNotice('passwordChangeNotice', 'Your password has been changed successfully.', 'success');
-        window.setTimeout(closePasswordChange, 900);
-      } catch (err) {
-        showNotice('passwordChangeNotice', err.message);
-      } finally {
-        setBusy('savePasswordBtn', false);
-      }
-    }
-
-    function dashboardKey(data) {
-      const summarize = docs => (docs || []).map(d => [
-        d.id, d.status, d.reviewer_comment || '', d.updated_at || '', d.reviewed_at || '', d.created_at || '',
-        d.job_status || '', d.job_claimed_by || '', d.job_claimed_at || '', d.job_finished_at || ''
-      ].join('~')).join('|');
-      return summarize(data.submitted) + '||' + summarize(data.assigned) + '||' + summarize(data.collaborating) + '||' + (data.friends||[]).map(f=>f.id+':'+f.friend_id).join(',');
-    }
-    function updateDashboardDisplay(forceRender=false) {
-      document.getElementById('statSubmitted').textContent=dashboardData.submitted.length;
-      document.getElementById('statPending').textContent=dashboardData.submitted.filter(d=>d.status==='pending'||d.status==='uploading').length;
-      document.getElementById('statAssigned').textContent=dashboardData.assigned.filter(d=>d.status==='pending').length;
-      const nextKey=dashboardKey(dashboardData);
-      if(forceRender || nextKey!==dashboardSnapshotKey){
-        dashboardSnapshotKey=nextKey;
-        renderDocuments();
-      }
-    }
-    function applyDashboardData(data, forceRender=false) {
-      currentUser=data.user || currentUser;
-      dashboardData={submitted:data.submitted||[],assigned:data.assigned||[],collaborating:data.collaborating||[],friends:data.friends||[]};
-      document.getElementById('userName').textContent=currentUser.fullName;
-      document.getElementById('userEmail').textContent=currentUser.email;
-      document.getElementById('userAvatar').textContent=(currentUser.fullName||'U').trim().charAt(0).toUpperCase();
-      updateDashboardDisplay(forceRender);
-    }
-    async function loadDashboard() {
-      const data=await apiCall('getDashboard',{token:sessionToken});
-      applyDashboardData(data,true);
-      document.getElementById('startupView').classList.add('hidden');
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      document.getElementById('signOutBtn').classList.remove('hidden');
-      document.getElementById('changePasswordBtn').classList.remove('hidden');
-      document.getElementById('editDisplayNameBtn').classList.remove('hidden');
-      startDashboardSync();
-    }
-    function isInvalidSessionError(error) {
-      const message = String(error && error.message ? error.message : error || '');
-      return /session has expired|invalid session|session.*revoked|account is inactive|account.*disabled|not authenticated/i.test(message);
-    }
-    async function refreshDashboard(options={}) {
-      const silent=options.silent!==false;
-      if(!sessionToken || dashboardSyncBusy || dashboardMutationDepth>0) return;
-      dashboardSyncBusy=true;
-      try {
-        const data=await apiCall('getDashboard',{token:sessionToken});
-        applyDashboardData(data,false);
-      } catch(err) {
-        if (isInvalidSessionError(err)) {
-          stopDashboardSync();
-          localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; showAuth();
-          showNotice('authNotice','Your session has expired. Please sign in again.');
-        } else if(!silent) {
-          const target=document.getElementById('uploadNotice');
-          if(target) showNotice('uploadNotice','Your action was saved, but the dashboard could not refresh: '+err.message,'error');
-        }
-      } finally {
-        dashboardSyncBusy=false;
-      }
-    }
-    function startDashboardSync() {
-      if(dashboardSyncTimer) return;
-      dashboardSyncTimer=window.setInterval(()=>{
-        if(sessionToken && document.visibilityState==='visible') void refreshDashboard({silent:true});
-      },3000);
-    }
-    function stopDashboardSync() {
-      if(dashboardSyncTimer){window.clearInterval(dashboardSyncTimer);dashboardSyncTimer=null;}
-      dashboardSyncBusy=false;
-    }
-    document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState==='visible' && sessionToken) void refreshDashboard({silent:true});
-    });
-    window.addEventListener('focus',()=>{
-      if(sessionToken) void refreshDashboard({silent:true});
-    });
-    function showAuth() {
-      document.getElementById('startupView').classList.add('hidden');
-      document.getElementById('appView').classList.add('hidden');
-      document.getElementById('authView').classList.remove('hidden');
-      document.getElementById('signOutBtn').classList.add('hidden');
-      document.getElementById('changePasswordBtn').classList.add('hidden');
-      document.getElementById('editDisplayNameBtn').classList.add('hidden');
-    }
-    function showStartup(message, title='Restoring your workspace…', withActions=false) {
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('appView').classList.add('hidden');
-      document.getElementById('startupTitle').textContent=title;
-      document.getElementById('startupMessage').textContent=message;
-      document.getElementById('startupActions').classList.toggle('hidden',!withActions);
-      document.getElementById('startupView').classList.remove('hidden');
-    }
-    function discardSavedSessionAndShowAuth() {
-      stopDashboardSync();
-      localStorage.removeItem('docflow_session');
-      sessionToken=''; currentUser=null;
-      showAuth();
-      setAuthMode('login');
-    }
-    async function initializeApp() {
-      sessionToken=localStorage.getItem('docflow_session') || '';
-      if (!sessionToken) { showAuth(); setAuthMode('login'); return; }
-      showStartup('Checking your saved sign-in. Your login form will appear only when you need to sign in.');
-      try {
-        await loadDashboard();
-      } catch (err) {
-        if (isInvalidSessionError(err)) {
-          localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null;
-          showAuth();
-          showNotice('authNotice','Your saved session has expired. Please sign in again.');
-        } else {
-          showStartup('DOCFLOW could not contact the server. Your saved sign-in has been kept. Check your connection and retry. Details: '+err.message,'Unable to restore your workspace',true);
-        }
-      }
-    }
-    async function signOut() {
-      stopDashboardSync();
-      try { if(sessionToken) await apiCall('signOut',{token:sessionToken}); } catch(ignored) {}
-      localStorage.removeItem('docflow_session'); sessionToken=''; currentUser=null; dashboardData={submitted:[],assigned:[],collaborating:[],friends:[]};
-      cachedPreviewWorkbook=null;
-      document.getElementById('password').value='';
-      backToEmail(); showAuth(); setAuthMode('login');
-    }
-    function switchTab(tab) {
-      activeTab=tab;
-      document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===tab));
-      document.getElementById('listTitle').textContent=tab==='submitted'?'My submissions':tab==='assigned'?'Documents assigned to me':tab==='collaborating'?'Jobs from my friends':'My friends';
-      renderDocuments();
-    }
-    // A sender who accepts their own job must not see that job in any friend's
-    // My jobs list. The server should apply the same filter in getDashboard;
-    // this client-side guard also keeps it hidden after a dashboard refresh.
-    function isOwnerClaimedJob(doc) {
-      const claimantEmail=String(doc.job_claimed_by_email||'').trim().toLowerCase();
-      const ownerEmail=String(doc.uploader_email||'').trim().toLowerCase();
-      const claimantId=String(doc.job_claimed_by||'');
-      const ownerId=String(doc.uploader_id||doc.owner_id||doc.created_by||'');
-      return !!((claimantEmail && ownerEmail && claimantEmail===ownerEmail) ||
-        (claimantId && ownerId && claimantId===ownerId));
-    }
-
-    function renderDocuments() {
-      const list=document.getElementById('documentList');
-      if(activeTab==='friends') { renderFriends(); return; }
-      const sourceDocs=activeTab==='submitted'?dashboardData.submitted:activeTab==='assigned'?dashboardData.assigned:dashboardData.collaborating;
-      const docs=activeTab==='collaborating'?sourceDocs.filter(doc=>!isOwnerClaimedJob(doc)):sourceDocs;
-      document.getElementById('listCount').textContent=docs.length+' file'+(docs.length===1?'':'s');
-      if(!docs.length) {
-        list.innerHTML=activeTab==='submitted'
-          ? '<div class="empty"><b>No submissions yet</b>Use the form to upload your first document for review.</div>'
-          : activeTab==='assigned'
-            ? '<div class="empty"><b>No documents assigned to you</b>When a co-worker assigns a document to your email, it will appear here.</div>'
-            : '<div class="empty"><b>No available jobs from your friends</b>Approved jobs appear here until the document owner accepts the job themselves or another collaborator takes it.</div>';
+      if (!filtered.length) {
+        const title = query ? 'No matching titles found' : 'No company rules yet';
+        const detail = query ? 'Try another title or clear your search.' : 'Add the first instruction from your next company meeting.';
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">⌕</div><strong>${title}</strong><span>${detail}</span></div>`;
         return;
       }
-      list.innerHTML=docs.map(doc=>activeTab==='submitted'?submissionCard(doc):activeTab==='assigned'?reviewCard(doc):collaboratorJobCard(doc)).join('');
+
+      list.innerHTML = filtered.map((rule, index) => `
+        <article class="rule-card">
+          <div class="rule-meta">
+            <span class="rule-date"><span aria-hidden="true">◷</span>${escapeHtml(formatMeetingDate(rule.meetingAt))}</span>
+            <span class="rule-index">RULE ${String(filtered.length - index).padStart(2, '0')}</span>
+          </div>
+          <h3 class="rule-title">${escapeHtml(rule.title)}</h3>
+          <p class="rule-instructions">${escapeHtml(rule.instructions)}</p>
+        </article>
+      `).join('');
     }
-    function renderFriends() {
-      const friends=dashboardData.friends||[];
-      const list=document.getElementById('documentList');
-      document.getElementById('listCount').textContent=friends.length+' friend'+(friends.length===1?'':'s');
-      const rows=friends.length ? friends.map(friend=>
-        '<div class="friend-row"><div><strong>'+escapeHtml(friend.friend_name||friend.friend_email)+'</strong><small>'+escapeHtml(friend.friend_email||'')+'</small></div><button class="btn btn-line" data-action="remove-friend" data-friend-id="'+escapeHtml(friend.friend_id)+'">Remove</button></div>'
-      ).join('') : '<div class="empty"><b>No friends added yet</b>Add a DOCFLOW user once. They can then see your approved jobs in My jobs and choose which one to accept.</div>';
-      list.innerHTML='<div class="friends-manager"><h3>Add a friend</h3><p>Add a registered DOCFLOW user once. They can choose any of your approved jobs; you do not need to add them to each document.</p><div class="friend-add-row"><input id="friendEmailInput" type="email" maxlength="254" placeholder="Friend’s registered DOCFLOW email"><button class="btn btn-primary" data-action="add-friend">＋ Add friend</button></div></div><div class="doclist">'+rows+'</div>';
-    }
-    function submissionCard(d) {
-      const canPreview=d.status!=='uploading';
-      const canDownload=d.status==='approved';
-      const claimantEmail=String(d.job_claimed_by_email||'').trim().toLowerCase();
-      const selfClaimed=d.job_claimed_by===currentUser?.id || (!!claimantEmail && claimantEmail===String(currentUser?.email||'').trim().toLowerCase());
-      const finished=d.job_status==='finished' || !!d.job_finished_at;
-      const claimed=!!d.job_claimed_by || d.job_status==='claimed';
-      const statusMessage=d.status==='approved'
-        ? '<div class="sender-preview-notice">Approved. You can preview or download your document. You may take this job yourself, or leave it available to your friends.</div>'
-        : d.status==='rejected'
-          ? '<div class="sender-preview-notice">This document was rejected. Download is unavailable.</div>'
-          : d.status==='uploading'
-            ? '<div class="sender-preview-notice">Uploading… preview and download will be available when the upload finishes and the document is approved.</div>'
-            : '<div class="sender-preview-notice">You can preview your submitted document. Job acceptance and download become available after approval.</div>';
-      const previewAction=canPreview
-        ? '<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview submitted document</button>'
-        : '<span class="mutedsmall">Preview will be available after the upload finishes.</span>';
-      const downloadAction=canDownload
-        ? '<button class="btn btn-success" data-action="download" data-id="'+escapeHtml(d.id)+'">↓ Download approved file</button>'
-        : '';
-      let jobSummary='';
-      let ownerJobAction='';
-      if(finished) {
-        jobSummary='<div class="job-state"><strong>JOB FINISHED.</strong> '+(selfClaimed?'You finished this job yourself.':'This job was finished by '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'a collaborator')+'.')+' Friend/collaborator access to this job is closed.</div>';
-      } else if(claimed && selfClaimed) {
-        jobSummary='<div class="job-state"><strong>YOU ACCEPTED YOUR OWN JOB.</strong> This job is now yours and will not be shown in your friends’/collaborators’ My jobs list. Mark it Finished when your work is complete.</div>';
-        ownerJobAction='<button class="btn btn-soft" data-action="finish-own-job" data-id="'+escapeHtml(d.id)+'">✓ Mark as Finished</button>';
-      } else if(claimed) {
-        jobSummary='<div class="job-state"><strong>JOB ACCEPTED BY A COLLABORATOR.</strong> '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'A collaborator')+' accepted this job. Other collaborators cannot download it.</div>';
-      } else if(d.status==='approved') {
-        jobSummary='<div class="job-state"><strong>AVAILABLE FOR YOU OR YOUR FRIENDS.</strong> You can accept this job yourself. Once you accept it, it will disappear from your friends’/collaborators’ My jobs list.</div>';
-        ownerJobAction='<button class="btn btn-primary" data-action="claim-own-job" data-id="'+escapeHtml(d.id)+'">Take this job myself</button>';
-      }
-      return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">Reviewer: '+escapeHtml(d.reviewer_name||d.reviewer_email||'Assigned reviewer')+' · '+escapeHtml(d.reviewer_email||'')+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
-        (d.uploader_note?'<div class="docnote">Your note: '+escapeHtml(d.uploader_note)+'</div>':'')+
-        (d.reviewer_comment?'<div class="docnote"><strong>Reviewer comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        statusMessage+jobSummary+'<div class="docactions">'+previewAction+downloadAction+ownerJobAction+'</div></article>';
-    }
-    function reviewCard(d) {
-      const actionable=d.status==='pending';
-      return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">From: '+escapeHtml(d.uploader_name)+' · '+escapeHtml(d.uploader_email)+'<br>Assigned: '+escapeHtml(formatDate(d.created_at))+' · '+(Number(d.file_size_bytes)/1048576).toFixed(2)+' MB</div></div>'+statusBadge(d.status)+'</div>'+
-        (d.uploader_note?'<div class="docnote"><strong>Uploader note:</strong> '+escapeHtml(d.uploader_note)+'</div>':'')+
-        (actionable?'<textarea class="reviewcomment" id="comment-'+escapeHtml(d.id)+'" maxlength="1500" placeholder="Add a review comment (optional)..."></textarea>':'')+
-        (d.reviewer_comment?'<div class="docnote"><strong>Your comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+
-        '<div class="docactions"><button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview for checking</button>'+
-        (actionable?'<button class="btn btn-success" data-action="approve" data-id="'+escapeHtml(d.id)+'">✓ Approve</button><button class="btn btn-danger" data-action="reject" data-id="'+escapeHtml(d.id)+'">✕ Reject</button>':'')+'</div></article>';
-    }
-    function collaboratorJobCard(d) {
-      const iClaimed=d.job_claimed_by===currentUser?.id;
-      const claimedByOther=!!d.job_claimed_by && !iClaimed;
-      const finished=d.job_status==='finished' || !!d.job_finished_at;
-      const canPreview=iClaimed && !finished && d.status==='approved';
-      let state='';
-      let actions='';
-      if (finished) {
-        state='<div class="job-state"><strong>FINISHED.</strong> This job was completed by '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'the friend who accepted it')+'. Downloads are closed.</div>';
-      } else if (claimedByOther) {
-        state='<div class="job-state"><strong>JOB TAKEN.</strong> '+escapeHtml(d.job_claimed_by_name||d.job_claimed_by_email||'another friend')+' accepted this job. Downloading is disabled for other collaborators.</div>';
-      } else if (iClaimed) {
-        state='<div class="job-state"><strong>YOU ACCEPTED THIS JOB.</strong> You are the only friend who can download the file. Mark it Finished when your work is complete.</div>';
-        if (d.status==='approved') actions+='<button class="btn btn-success" data-action="download-job" data-id="'+escapeHtml(d.id)+'">↓ Download job file</button>';
-        actions+='<button class="btn btn-soft" data-action="finish-job" data-id="'+escapeHtml(d.id)+'">✓ Mark as Finished</button>';
-      } else if (d.status==='approved' && d.job_status!=='finished') {
-        state='<div class="job-state"><strong>AVAILABLE TO CLAIM.</strong> Confirm that you want this job. Once accepted, only you can download the file.</div>';
-        actions+='<button class="btn btn-primary" data-action="claim-job" data-id="'+escapeHtml(d.id)+'">Accept job &amp; download</button>';
-      } else if (d.status==='pending') {
-        state='<div class="job-state">This document is awaiting reviewer approval. You can accept the job after approval.</div>';
-      } else {
-        state='<div class="job-state">This document is '+escapeHtml(d.status)+'. The job cannot be accepted or downloaded.</div>';
-      }
-      if (canPreview) actions='<button class="btn btn-line" data-action="preview" data-id="'+escapeHtml(d.id)+'">▣ Preview job file</button>'+actions;
-      return '<article class="doccard"><div class="doctop"><div class="fileicon">'+escapeHtml(fileExt(d.file_name))+'</div><div class="docmain"><div class="docname">'+escapeHtml(d.file_name)+'</div><div class="docmeta">From: '+escapeHtml(d.uploader_name||'Document owner')+' · '+escapeHtml(d.uploader_email||'')+'<br>Submitted: '+escapeHtml(formatDate(d.created_at))+'</div></div>'+statusBadge(d.status)+'</div>'+
-        (d.uploader_note?'<div class="docnote"><strong>Owner’s instructions:</strong> '+escapeHtml(d.uploader_note)+'</div>':'')+
-        (d.reviewer_comment?'<div class="docnote"><strong>Review comment:</strong> '+escapeHtml(d.reviewer_comment)+'</div>':'')+state+
-        '<div class="job-actions">'+actions+'</div></article>';
-    }
-    function fileChanged() {
-      const f=document.getElementById('fileInput').files[0];
-      document.getElementById('filePicked').textContent=f?f.name+' · '+(f.size/1048576).toFixed(2)+' MB':'No file selected';
-    }
-    async function submitDocument(event) {
-      event.preventDefault(); hideNotice('uploadNotice');
-      const file=document.getElementById('fileInput').files[0];
-      if(!file) return showNotice('uploadNotice','Choose a document to upload.');
-      if(file.size<1 || file.size>MAX_FILE_BYTES) return showNotice('uploadNotice','The file must be between 1 byte and 50 MB.');
-      const reviewerEmail=document.getElementById('reviewerEmail').value.trim();
-      if(!reviewerEmail) return showNotice('uploadNotice','Enter your reviewer’s registered email.');
-      const noteText=document.getElementById('uploaderNote').value;
-      const btn=document.getElementById('uploadBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Preparing secure upload...';
-      const progress=document.getElementById('uploadProgress'); const bar=document.getElementById('uploadProgressBar'); progress.classList.remove('hidden'); bar.style.width='8%';
-      let docId=null, optimisticDoc=null, uploadCompleted=false;
-      dashboardMutationDepth++;
+
+    async function connect(pin) {
+      state.pin = pin;
+      $('loginButton').disabled = true;
+      $('loginButton').textContent = 'Connecting...';
+      $('loginError').style.display = 'none';
       try {
-        const created=await apiCall('createUpload',{token:sessionToken,fileName:file.name,mimeType:file.type||'application/octet-stream',sizeBytes:file.size,reviewerEmail,note:noteText});
-        docId=created.documentId;
-        optimisticDoc={
-          id:docId,file_name:file.name,mime_type:file.type||'application/octet-stream',file_size_bytes:file.size,
-          status:'uploading',created_at:new Date().toISOString(),uploader_note:noteText,
-          reviewer_email:reviewerEmail,reviewer_name:reviewerEmail,reviewer_comment:null
-        };
-        dashboardData.submitted.unshift(optimisticDoc);
-        updateDashboardDisplay(true);
-        bar.style.width='25%'; btn.innerHTML='<span class="spinner"></span> Uploading file...';
-        const { error: uploadError } = await getBrowserSupabase().storage
-          .from(DOCFLOW_BUCKET)
-          .uploadToSignedUrl(created.storagePath, created.uploadToken, file, {
-            contentType: file.type || 'application/octet-stream'
-          });
-        if(uploadError) throw new Error('Supabase file upload failed: ' + uploadError.message);
-        bar.style.width='85%'; btn.innerHTML='<span class="spinner"></span> Sending for review...';
-        await apiCall('completeUpload',{token:sessionToken,documentId:docId});
-        optimisticDoc.status='pending';
-        optimisticDoc.updated_at=new Date().toISOString();
-        uploadCompleted=true;
-        updateDashboardDisplay(true);
-        document.getElementById('uploadForm').reset(); document.getElementById('filePicked').textContent='No file selected';
-        showNotice('uploadNotice','Document sent successfully. It is now available in the reviewer’s workspace.','success');
-      } catch(err) {
-        if(docId) { try { await apiCall('discardUpload',{token:sessionToken,documentId:docId}); } catch(ignored) {} }
-        if(optimisticDoc) dashboardData.submitted=dashboardData.submitted.filter(d=>String(d.id)!==String(docId));
-        updateDashboardDisplay(true);
-        showNotice('uploadNotice',err.message);
-      } finally {
-        dashboardMutationDepth=Math.max(0,dashboardMutationDepth-1);
-        btn.disabled=false; btn.textContent='Submit for review';
-        setTimeout(()=>{progress.classList.add('hidden');bar.style.width='0'},900);
-        if(uploadCompleted) void refreshDashboard({silent:true});
-      }
-    }
-    async function openDocument(id, download) {
-      const doc=findDocument(id);
-      const isSender=dashboardData.submitted.some(item=>String(item.id)===String(id));
-      if(download && isSender && (!doc || doc.status!=='approved')) {
-        throw new Error(doc && doc.status==='rejected' ? 'This document was rejected and cannot be downloaded.' : 'Download becomes available after the document is approved.');
-      }
-      const tab = window.open('about:blank', '_blank');
-      try {
-        const result = await apiCall('getDocumentUrl', { token: sessionToken, documentId: id, download: !!download });
-        if (tab) tab.location.href = result.url;
-        else window.location.href = result.url;
+        const result = await apiRequest('list');
+        if (!result || !result.ok) throw new Error(result && result.error ? result.error : 'Could not connect to the database.');
+        state.rules = Array.isArray(result.rules) ? result.rules : [];
+        sessionStorage.setItem('companyRulesPin', pin);
+        $('loginOverlay').hidden = true;
+        $('appContent').hidden = false;
+        setConnected(true);
+        renderRules();
       } catch (error) {
-        if (tab) tab.close();
-        throw error;
-      }
-    }
-
-    function findDocument(id) {
-      return [...dashboardData.submitted, ...dashboardData.assigned, ...dashboardData.collaborating].find(d => String(d.id) === String(id));
-    }
-    function showPreviewMessage(title, message, detail) {
-      const body = document.getElementById('previewBody');
-      body.innerHTML = '<div class="preview-message"><strong>'+escapeHtml(title)+'</strong><p>'+escapeHtml(message)+'</p>'+(detail?'<p class="mutedsmall">'+escapeHtml(detail)+'</p>':'')+'</div>';
-    }
-    function closePreview() {
-      previewRequestNumber++;
-      activePreviewId = '';
-      activeWorkbook = null;
-      activePreviewRenderState = null;
-      activePreviewIsSender = false;
-      activePreviewCanDownload = false;
-      activePreviewScale = 1;
-      document.getElementById('previewSpreadsheetTools').classList.add('hidden');
-      document.getElementById('previewOverlay').classList.add('hidden');
-      document.getElementById('previewBody').innerHTML = '';
-      document.getElementById('previewTabs').innerHTML = '';
-      document.getElementById('previewTabs').classList.add('hidden');
-      document.getElementById('previewDownloadBtn').disabled = true;
-      document.getElementById('previewDownloadBtn').classList.remove('hidden');
-      document.querySelector('.preview-footer').textContent = 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
-    }
-    async function readWorkbookOffMainThread(arrayBuffer, rowLimit = 0) {
-      const options = { type: 'array', cellDates: false, cellStyles: false, cellHTML: false, bookVBA: false, bookFiles: false, bookDeps: false, dense: false };
-      if (rowLimit > 0) options.sheetRows = rowLimit;
-      if (!window.Worker || !window.Blob || !window.URL || !URL.createObjectURL) {
-        return window.XLSX.read(arrayBuffer, options);
-      }
-      const workerSource = `
-        let sheetJsReady = false;
-        try { importScripts(${JSON.stringify(DOCFLOW_XLSX_CDN)}); sheetJsReady = !!self.XLSX; }
-        catch (error) { self.postMessage({ ok:false, workerUnavailable:true, error:String(error && error.message || error) }); }
-        self.onmessage = function(event) {
-          if (!sheetJsReady) return;
-          try {
-            const workbook = self.XLSX.read(event.data, ${JSON.stringify(options)});
-            self.postMessage({ ok:true, workbook:workbook });
-          } catch (error) {
-            self.postMessage({ ok:false, error:String(error && error.message || error) });
-          }
-        };
-      `;
-      let worker = null;
-      let blobUrl = '';
-      try {
-        blobUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
-        worker = new Worker(blobUrl);
-        const workbook = await new Promise((resolve, reject) => {
-          let settled = false;
-          const finish = (fn, value) => { if (settled) return; settled = true; fn(value); };
-          worker.onmessage = event => {
-            const result = event.data || {};
-            if (result.ok && result.workbook) finish(resolve, result.workbook);
-            else finish(reject, new Error(result.error || 'Background workbook reader could not start.'));
-          };
-          worker.onerror = event => finish(reject, new Error(event.message || 'Background workbook reader failed.'));
-          worker.onmessageerror = () => finish(reject, new Error('Background workbook data could not be transferred.'));
-          worker.postMessage(arrayBuffer);
-        });
-        return workbook;
-      } catch (workerError) {
-        // Compatibility fallback: older browsers or restrictive content policies can block Blob workers.
-        return window.XLSX.read(arrayBuffer, options);
+        state.pin = '';
+        $('loginError').textContent = error.message || 'Connection failed.';
+        $('loginError').style.display = 'block';
       } finally {
-        if (worker) worker.terminate();
-        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        $('loginButton').disabled = false;
+        $('loginButton').textContent = 'Connect to rules register';
       }
     }
 
-    async function previewDocument(id) {
-      const doc = findDocument(id);
-      if (!doc) throw new Error('This document is not available in your current list. Refresh and try again.');
-      activePreviewId = String(id);
-      activeWorkbook = null;
-      activePreviewRenderState = null;
-      activePreviewIsSender = dashboardData.submitted.some(item => String(item.id) === String(id));
-      const isCollaborator = dashboardData.collaborating.some(item => String(item.id) === String(id));
-      const isReviewer = dashboardData.assigned.some(item => String(item.id) === String(id));
-      activePreviewCanDownload = activePreviewIsSender
-        ? doc.status === 'approved'
-        : isCollaborator
-          ? doc.status === 'approved' && doc.job_claimed_by === currentUser?.id && doc.job_status === 'claimed'
-          : isReviewer;
-      const requestNumber = ++previewRequestNumber;
-      const overlay = document.getElementById('previewOverlay');
-      const body = document.getElementById('previewBody');
-      const tabs = document.getElementById('previewTabs');
-      overlay.classList.remove('hidden');
-      document.getElementById('previewTitle').textContent = doc.file_name || 'Document preview';
-      document.getElementById('previewMeta').textContent = (Number(doc.file_size_bytes || 0) / 1048576).toFixed(2) + ' MB · ' + (doc.mime_type || fileExt(doc.file_name) + ' file');
-      document.getElementById('previewHint').textContent = 'Preparing secure preview…';
-      const downloadButton = document.getElementById('previewDownloadBtn');
-      downloadButton.classList.toggle('hidden', !activePreviewCanDownload);
-      downloadButton.disabled = !activePreviewCanDownload;
-      document.querySelector('.preview-footer').textContent = activePreviewIsSender
-        ? (doc.status === 'approved'
-            ? 'This document is approved. You can preview or download the original file.'
-            : doc.status === 'rejected'
-              ? 'This document was rejected. You can preview it, but downloading is unavailable.'
-              : 'You can preview this submitted document. Download becomes available after approval.')
-        : isCollaborator
-          ? (doc.job_status === 'finished'
-              ? 'This job is finished. Collaborator downloads are closed.'
-              : doc.job_claimed_by === currentUser?.id && doc.job_status === 'claimed'
-                ? 'You accepted this job. You can download the file from My jobs.'
-                : doc.job_claimed_by
-                  ? 'This job was accepted by another collaborator. You can preview, but cannot download.'
-                  : doc.status === 'approved'
-                    ? 'Accept this job in My jobs before downloading. Other friends cannot download it.'
-                    : 'You can preview this document while it awaits approval. Download and job acceptance are not available yet.')
-          : 'Preview is for checking only. Download the original file to inspect it in its native desktop application.';
-      tabs.innerHTML = '';
-      tabs.classList.add('hidden');
-      document.getElementById('previewSpreadsheetTools').classList.add('hidden');
-      body.innerHTML = '<div class="preview-loading"><span class="spinner preview-spinner"></span> Loading secure file preview…</div>';
-      try {
-        const result = await apiCall('getDocumentUrl', { token: sessionToken, documentId: id, download: false });
-        if (requestNumber !== previewRequestNumber) return;
-        const extension = String(fileExt(doc.file_name)).toLowerCase();
-        const spreadsheetTypes = ['xls','xlsx','xlsm','xlsb','csv','tsv','ods'];
-        const imageTypes = ['png','jpg','jpeg','gif','webp','bmp','svg','tif','tiff'];
-        const textTypes = ['txt','log','json','xml','md','yaml','yml'];
-        document.getElementById('previewHint').textContent = 'Secure preview loaded · Original file remains unchanged';
+    $('loginForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const pin = $('accessPin').value.trim();
+      if (!pin) return;
+      connect(pin);
+    });
 
-        if (spreadsheetTypes.includes(extension)) {
-          if (!window.XLSX) throw new Error('The spreadsheet preview library did not load. Check your internet connection, then refresh the page.');
-          if (cachedPreviewWorkbook && cachedPreviewWorkbook.id === String(id)) {
-            if (requestNumber !== previewRequestNumber) return;
-            document.getElementById('previewHint').textContent = 'Opening saved preview…';
-            renderWorkbookPreview(cachedPreviewWorkbook.workbook);
-            return;
-          }
-          const response = await fetch(result.url);
-          if (!response.ok) throw new Error('Could not retrieve the workbook for preview (HTTP ' + response.status + ').');
-          document.getElementById('previewHint').textContent = 'Download complete · Preparing a fast preview…';
-          const arrayBuffer = await response.arrayBuffer();
-          if (requestNumber !== previewRequestNumber) return;
-          document.getElementById('previewHint').textContent = 'Preparing a fast first-page preview…';
-          // Parse only the first 250 rows initially. Large workbooks are expanded only when needed.
-          const workbook = await readWorkbookOffMainThread(arrayBuffer, 250);
-          if (requestNumber !== previewRequestNumber) return;
-          if (!workbook.SheetNames || !workbook.SheetNames.length) throw new Error('This workbook does not contain a readable worksheet.');
-          cachedPreviewWorkbook = { id:String(id), workbook:workbook, arrayBuffer:arrayBuffer, partial:true, full:false };
-          renderWorkbookPreview(workbook);
-          return;
-        }
-        if (extension === 'pdf') {
-          const frame = document.createElement('iframe');
-          frame.className = 'preview-frame';
-          frame.title = 'PDF document preview';
-          frame.src = result.url;
-          body.replaceChildren(frame);
-          return;
-        }
-        if (imageTypes.includes(extension)) {
-          const wrap = document.createElement('div');
-          wrap.className = 'preview-image-wrap';
-          const image = document.createElement('img');
-          image.className = 'preview-image';
-          image.alt = doc.file_name || 'Document image';
-          image.referrerPolicy = 'no-referrer';
-          image.src = result.url;
-          image.onerror = () => showPreviewMessage('Image preview unavailable', 'The browser could not display this image. Download the original file to inspect it.');
-          wrap.appendChild(image);
-          body.replaceChildren(wrap);
-          return;
-        }
-        if (textTypes.includes(extension)) {
-          const response = await fetch(result.url);
-          if (!response.ok) throw new Error('Could not retrieve the text file for preview (HTTP ' + response.status + ').');
-          const text = await response.text();
-          if (requestNumber !== previewRequestNumber) return;
-          const pre = document.createElement('pre');
-          pre.className = 'preview-text';
-          pre.textContent = text.slice(0, 1000000);
-          body.replaceChildren(pre);
-          document.getElementById('previewHint').textContent = text.length > 1000000 ? 'Text preview limited to the first 1,000,000 characters' : 'Text file preview';
-          return;
-        }
-        showPreviewMessage('Preview is not available for this file type', 'DOCFLOW can show Excel workbooks (.xls, .xlsx, .xlsm, .xlsb), CSV/TSV, PDF files, images and text files inside the website. Download the original file to check this format in its desktop application.', 'Supported preview formats are shown above. Your original file has not been converted or changed.');
-      } catch (error) {
-        if (requestNumber !== previewRequestNumber) return;
-        document.getElementById('previewHint').textContent = 'Preview could not be displayed';
-        showPreviewMessage('Unable to preview this file', error.message || 'An unexpected preview error occurred.', activePreviewIsSender ? 'The sender preview is read-only. Contact your reviewer if you need help opening this file.' : 'Try opening the original file in its desktop application.');
-      }
-    }
-    function renderWorkbookPreview(workbook) {
-      activeWorkbook = workbook;
-      activePreviewScale = 1;
-      activePreviewSheetIndex = 0;
-      activePreviewRenderState = null;
-      const tabs = document.getElementById('previewTabs');
-      const tools = document.getElementById('previewSpreadsheetTools');
-      const sheetMeta = workbook.Workbook && Array.isArray(workbook.Workbook.Sheets) ? workbook.Workbook.Sheets : [];
-      const visibleSheets = workbook.SheetNames.map((name, index) => ({
-        name,
-        index,
-        hidden: !!(sheetMeta[index] && Number(sheetMeta[index].Hidden || 0) !== 0)
-      })).filter(item => !item.hidden);
-      const primarySheet = visibleSheets[0] || { name: workbook.SheetNames[0], index: 0 };
-      activeWorkbook.__docflowVisibleSheets = [primarySheet];
-      tabs.innerHTML = '';
-      tabs.classList.add('hidden');
-      tools.classList.remove('hidden');
-      document.getElementById('previewZoomLabel').textContent = '100%';
-      renderWorkbookSheet(primarySheet.index);
-    }
-
-    function updatePreviewZoom(value) {
-      activePreviewScale = Math.max(0.5, Math.min(2.5, Math.round(Number(value) * 100) / 100));
-      const zoomElement = document.getElementById('excelPreviewZoom');
-      if (zoomElement) zoomElement.style.zoom = String(activePreviewScale);
-      document.getElementById('previewZoomLabel').textContent = Math.round(activePreviewScale * 100) + '%';
-    }
-
-    function getExcelColor(color) {
-      if (!color) return '';
-      if (typeof color === 'string') {
-        const value = color.replace(/^#/, '');
-        if (/^[0-9a-f]{6}$/i.test(value)) return '#' + value;
-        if (/^[0-9a-f]{8}$/i.test(value)) return '#' + value.slice(-6);
-        return '';
-      }
-      if (color.rgb) return getExcelColor(color.rgb);
-      if (color.argb) return getExcelColor(color.argb);
-      if (Number.isFinite(color.indexed)) {
-        const indexed = ['#000000','#ffffff','#ff0000','#00ff00','#0000ff','#ffff00','#ff00ff','#00ffff','#000000','#ffffff','#ff0000','#00ff00','#0000ff','#ffff00','#ff00ff','#00ffff'];
-        return indexed[color.indexed] || '';
-      }
-      return '';
-    }
-
-    function getExcelCellCss(cell) {
-      const style = cell && cell.s && typeof cell.s === 'object' ? cell.s : {};
-      const font = style.font || {};
-      const fill = style.fill || {};
-      const alignment = style.alignment || {};
-      const css = [];
-      if (font.name) css.push('font-family:'+String(font.name).replace(/["'\\;]/g,'')+',Arial,sans-serif');
-      if (font.sz && Number(font.sz) > 0) css.push('font-size:'+Math.max(6,Math.min(48,Number(font.sz)))+'pt');
-      if (font.bold) css.push('font-weight:700');
-      if (font.italic) css.push('font-style:italic');
-      if (font.underline) css.push('text-decoration:underline');
-      const fontColor = getExcelColor(font.color);
-      if (fontColor) css.push('color:'+fontColor);
-      const fillColor = getExcelColor(fill.fgColor || fill.bgColor);
-      if (fillColor && (!fill.patternType || String(fill.patternType).toLowerCase() !== 'none')) css.push('background-color:'+fillColor);
-      const h = String(alignment.horizontal || '').toLowerCase();
-      if (['left','center','right','justify','distributed'].includes(h)) css.push('text-align:'+(h === 'distributed' ? 'justify' : h));
-      const v = String(alignment.vertical || '').toLowerCase();
-      if (v === 'center') css.push('vertical-align:middle');
-      else if (v === 'top') css.push('vertical-align:top');
-      else if (v === 'bottom') css.push('vertical-align:bottom');
-      if (alignment.wrapText) css.push('white-space:pre-wrap;overflow-wrap:break-word');
-      if (alignment.textRotation && Number(alignment.textRotation) !== 0) css.push('white-space:nowrap');
-      const border = style.border || {};
-      ['top','right','bottom','left'].forEach(side => {
-        const edge = border[side];
-        if (!edge || !edge.style) return;
-        const color = getExcelColor(edge.color) || '#777777';
-        const styleName = String(edge.style).toLowerCase();
-        const line = styleName.includes('dash') ? 'dashed' : (styleName.includes('dot') ? 'dotted' : 'solid');
-        const thickness = styleName.includes('double') ? 3 : (styleName.includes('medium') || styleName.includes('thick') ? 2 : 1);
-        css.push('border-'+side+':'+thickness+'px '+line+' '+color);
-      });
-      return css.join(';');
-    }
-
-    function getExcelColumnWidth(columnInfo) {
-      if (!columnInfo) return 64;
-      if (columnInfo.hidden || Number(columnInfo.width) === 0 || Number(columnInfo.wpx) === 0 || Number(columnInfo.wch) === 0) return 0;
-      if (Number.isFinite(Number(columnInfo.wpx)) && Number(columnInfo.wpx) > 0) return Math.max(1, Number(columnInfo.wpx));
-      if (Number.isFinite(Number(columnInfo.wch)) && Number(columnInfo.wch) > 0) return Math.max(1, Math.round(Number(columnInfo.wch) * 7 + 5));
-      if (Number.isFinite(Number(columnInfo.width)) && Number(columnInfo.width) > 0) return Math.max(1, Math.round(Number(columnInfo.width) * 7 + 5));
-      return 64;
-    }
-
-    function getExcelRowHeight(rowInfo) {
-      if (!rowInfo) return 20;
-      if (rowInfo.hidden || Number(rowInfo.hpx) === 0 || Number(rowInfo.hpt) === 0) return 0;
-      if (Number.isFinite(Number(rowInfo.hpx)) && Number(rowInfo.hpx) > 0) return Number(rowInfo.hpx);
-      if (Number.isFinite(Number(rowInfo.hpt)) && Number(rowInfo.hpt) > 0) return Number(rowInfo.hpt) * 96 / 72;
-      return 20;
-    }
-
-    function getExcelPrintRange(workbook, sheetName, sheetIndex, sheet, usedRange) {
-      const direct = sheet['!print'] && sheet['!print'].area;
-      if (direct && direct.s && direct.e) return { range: direct, isPrintArea: true };
-      const names = workbook.Workbook && Array.isArray(workbook.Workbook.Names) ? workbook.Workbook.Names : [];
-      const printNames = names.filter(item => /(^|[._])print_area$/i.test(String(item.Name || '')));
-      const scoped = printNames.filter(item => Number(item.Sheet) === sheetIndex);
-      const candidates = scoped.concat(printNames.filter(item => item.Sheet == null));
-      for (const item of candidates) {
-        if (!item.Ref) continue;
-        let ref = String(item.Ref).split(',')[0].trim();
-        const bang = ref.lastIndexOf('!');
-        if (bang >= 0) ref = ref.slice(bang + 1);
-        ref = ref.replace(/\$/g, '').replace(/^\s+|\s+$/g, '');
-        try {
-          const parsed = window.XLSX.utils.decode_range(ref);
-          if (parsed && parsed.s && parsed.e) return { range: parsed, isPrintArea: true };
-        } catch (_) { /* fall back to the used range */ }
-      }
-      return { range: usedRange, isPrintArea: false };
-    }
-
-    function getExcelPageInfo(sheet) {
-      const print = sheet['!print'] || {};
-      const props = print.props || {};
-      const pageSetup = sheet['!pageSetup'] || {};
-      let orientation = String(props.orientation || pageSetup.orientation || 'portrait').toLowerCase();
-      if (orientation !== 'landscape') orientation = 'portrait';
-      const paper = props.paperSize || pageSetup.paperSize || 9;
-      const paperMap = {1:['Letter',8.5,11],2:['Letter',8.5,11],3:['Tabloid',11,17],4:['Ledger',17,11],5:['Legal',8.5,14],6:['Statement',5.5,8.5],7:['Executive',7.25,10.5],8:['A3',11.7,16.5],9:['A4',8.27,11.69],10:['A4',8.27,11.69],11:['A5',5.83,8.27],12:['B4',9.84,13.9],13:['B5',6.93,9.84],14:['Folio',8.5,13]};
-      let paperInfo = paperMap[Number(paper)] || ['A4',8.27,11.69];
-      if (typeof paper === 'string' && /A4|LETTER|LEGAL|A3|A5/i.test(paper)) {
-        const key = paper.toUpperCase();
-        if (key.includes('LETTER')) paperInfo = paperMap[1];
-        else if (key.includes('LEGAL')) paperInfo = paperMap[5];
-        else if (key.includes('A3')) paperInfo = paperMap[8];
-        else if (key.includes('A5')) paperInfo = paperMap[11];
-        else paperInfo = paperMap[9];
-      }
-      let widthIn=paperInfo[1], heightIn=paperInfo[2];
-      if (orientation==='landscape' && widthIn<heightIn) [widthIn,heightIn]=[heightIn,widthIn];
-      if (orientation==='portrait' && widthIn>heightIn) [widthIn,heightIn]=[heightIn,widthIn];
-      const margins=print.margins || sheet['!margins'] || {left:0.7,right:0.7,top:0.75,bottom:0.75};
-      const left=Number(margins.left ?? 0.7), right=Number(margins.right ?? 0.7);
-      const top=Number(margins.top ?? 0.75), bottom=Number(margins.bottom ?? 0.75);
-      const scale=Number(props.scale || pageSetup.scale || 100);
-      const fit=props.fit || pageSetup.fit || null;
-      const usableWidthPx=Math.max(120,(widthIn-left-right)*96);
-      const usableHeightPx=Math.max(120,(heightIn-top-bottom)*96);
-      const safeScale=Number.isFinite(scale)&&scale>0?scale:100;
-      return {name:paperInfo[0],orientation,widthPx:widthIn*96,heightPx:heightIn*96,usableWidthPx,usableHeightPx,breakWidthPx:usableWidthPx/(safeScale/100),breakHeightPx:usableHeightPx/(safeScale/100),margins,scale:safeScale,fit};
-    }
-
-    function getBreakIndex(item, axis) {
-      if (typeof item === 'number') return item > 0 ? item - 1 : 0;
-      if (!item || typeof item !== 'object') return -1;
-      const value = item[axis] ?? item[axis.toLowerCase()] ?? item.index;
-      const number = Number(value);
-      return Number.isFinite(number) && number > 0 ? number - 1 : -1;
-    }
-
-    function buildExcelBreakSets(sheet, range) {
-      // Respect explicit manual page breaks only. Calculating automatic print pagination
-      // across every worksheet row was expensive and is not needed for an on-screen preview.
-      const rowBreaks = new Set(), colBreaks = new Set();
-      const print = sheet['!print'] || {};
-      const rawRows = print.rowBreaks || sheet['!rowBreaks'] || [];
-      const rawCols = print.colBreaks || sheet['!colBreaks'] || [];
-      rawRows.forEach(item => { const index=getBreakIndex(item,'R'); if(index>=range.s.r && index<range.e.r) rowBreaks.add(index); });
-      rawCols.forEach(item => { const index=getBreakIndex(item,'C'); if(index>=range.s.c && index<range.e.c) colBreaks.add(index); });
-      return { rowBreaks, colBreaks };
-    }
-
-    function getExcelCellValue(cell) {
-      if (!cell) return '';
-      if (cell.w !== undefined && cell.w !== null) return String(cell.w);
-      if (cell.v !== undefined && cell.v !== null) {
-        if (cell.v instanceof Date) return cell.v.toLocaleString();
-        try { return window.XLSX.utils.format_cell(cell); } catch (_) { return String(cell.v); }
-      }
-      return cell.f ? '=' + cell.f : '';
-    }
-
-    function renderWorkbookSheet(sheetIndex, initialRows = 75) {
-      if (!activeWorkbook) return;
-      const sheetName = activeWorkbook.SheetNames[sheetIndex];
-      const sheet = activeWorkbook.Sheets[sheetName];
-      activePreviewSheetIndex = sheetIndex;
-      const body = document.getElementById('previewBody');
-      if (!sheet || !sheet['!ref']) {
-        body.innerHTML = '<div class="preview-message"><strong>Empty worksheet</strong><p>This visible sheet does not contain a used cell range.</p></div>';
-        document.getElementById('previewHint').textContent = sheetName + ' · Empty worksheet';
-        document.getElementById('previewPageInfo').textContent = 'No printable cell range';
+    $('ruleForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const title = $('ruleTitle').value.trim();
+      const instructions = $('ruleInstructions').value.trim();
+      const meetingAt = $('meetingAt').value;
+      if (!title || !instructions || !meetingAt) {
+        showToast('Complete the title, meeting date/time, and instructions.', true);
         return;
       }
 
-      const parsedRange = window.XLSX.utils.decode_range(sheet['!ref']);
-      const fullRange = window.XLSX.utils.decode_range(sheet['!fullref'] || sheet['!ref']);
-      const usedRange = fullRange;
-      const selected = getExcelPrintRange(activeWorkbook, sheetName, sheetIndex, sheet, usedRange);
-      const lastUsedRow = Math.max(fullRange.e.r, selected.range ? selected.range.e.r : 0);
-      const partialCache = !!(cachedPreviewWorkbook && cachedPreviewWorkbook.id === String(activePreviewId) && !cachedPreviewWorkbook.full);
-      const canLoadFull = partialCache && (fullRange.e.r > parsedRange.e.r || (!sheet['!fullref'] && parsedRange.e.r >= 249));
-      const range = { s:{r:0,c:0}, e:{r:lastUsedRow,c:21} };
-      const rowMeta = sheet['!rows'] || [];
-      const colMeta = sheet['!cols'] || [];
-      const visibleCols = [];
-      for (let c=0; c<22; c++) {
-        const info = colMeta[c];
-        const hidden = !!(info && (info.hidden || Number(info.width)===0 || Number(info.wpx)===0 || Number(info.wch)===0));
-        const width = hidden ? (c===1 ? 4 : 3) : Math.max(1,getExcelColumnWidth(info));
-        visibleCols.push({ index:c, width, hidden, addressPrefix:window.XLSX.utils.encode_col(c) });
-      }
-
-      const pageInfo = getExcelPageInfo(sheet);
-      const breaks = buildExcelBreakSets(sheet, range);
-      const mergeAt = new Map();
-      const covered = new Set();
-      (sheet['!merges'] || []).forEach(merge => {
-        const sr=Math.max(0,merge.s.r), er=Math.min(parsedRange.e.r,merge.e.r);
-        const sc=Math.max(0,merge.s.c), ec=Math.min(21,merge.e.c);
-        if(sr>er || sc>ec) return;
-        let rowSpan=0, mergeHeight=0;
-        for(let r=sr;r<=er;r++) {
-          if(r===1) continue; // row 2 intentionally remains hidden in this preview
-          const height=getExcelRowHeight(rowMeta[r]);
-          if(height>0){rowSpan++;mergeHeight+=height;}
-        }
-        if(!rowSpan) return;
-        const colSpan=ec-sc+1;
-        const key=merge.s.r+':'+merge.s.c;
-        mergeAt.set(key,{rowSpan,colSpan,height:mergeHeight});
-        for(let rr=sr;rr<=er;rr++) for(let cc=sc;cc<=ec;cc++) {
-          if(!(rr===merge.s.r && cc===merge.s.c)) covered.add(rr+':'+cc);
-        }
-      });
-
-      const printRange=selected.range || usedRange;
-      const printTop=Math.max(0,printRange.s.r), printBottom=Math.min(lastUsedRow,printRange.e.r);
-      const printLeft=Math.max(0,printRange.s.c), printRight=Math.min(21,printRange.e.c);
-      const state={
-        sheet, sheetName, range, lastUsedRow, rowMeta, visibleCols, breaks, mergeAt, covered,
-        printTop, printBottom, printLeft, printRight, selected, pageInfo,
-        nextRowIndex:0, renderedRows:0, parsedThrough:parsedRange.e.r,
-        fullLoadAvailable:canLoadFull, appending:false, finished:false
-      };
-      activePreviewRenderState=state;
-      const initialTableWidth=42+visibleCols.reduce((sum,col)=>sum+col.width,0);
-      let html='<div class="excel-preview-viewport"><div class="excel-load-more-wrap" id="excelLoadMoreWrap"><span id="excelLoadMoreText">Preparing first rows…</span><button type="button" id="excelLoadMoreBtn">Load next 150 rows</button></div><div id="excelPreviewZoom" class="excel-preview-zoom" style="zoom:'+activePreviewScale+'"><div class="excel-page-canvas">';
-      html+='<div class="excel-page-caption">Worksheet view: A:V · '+escapeHtml(window.XLSX.utils.encode_range(range))+' · '+escapeHtml(pageInfo.name)+' '+escapeHtml(pageInfo.orientation)+' · '+pageInfo.scale+'% print scale'+(selected.isPrintArea?' · Saved print area: '+escapeHtml(window.XLSX.utils.encode_range(selected.range)):'')+'</div>';
-      html+='<table class="excel-preview-table" style="width:'+initialTableWidth+'px;table-layout:fixed"><colgroup><col style="width:42px">';
-      visibleCols.forEach(col=>{html+='<col data-preview-col="'+col.index+'" style="width:'+col.width+'px">';});
-      html+='</colgroup><thead><tr><th class="excel-rownum"></th>';
-      visibleCols.forEach(col=>{const label=col.addressPrefix;html+='<th class="excel-colhead" data-preview-col-head="'+col.index+'" title="Drag the column divider to resize independently of its contents">'+label+'<span class="excel-col-resizer" data-resize-col="'+col.index+'" aria-label="Resize column '+label+'"></span></th>';});
-      html+='</tr></thead><tbody id="excelPreviewTbody"></tbody></table></div></div></div>';
-      body.innerHTML=html;
-      document.getElementById('previewPageInfo').textContent='A:V worksheet · '+pageInfo.name+' '+pageInfo.orientation+(selected.isPrintArea?' · print area '+window.XLSX.utils.encode_range(selected.range):'');
-      document.getElementById('previewHint').textContent=sheetName+' · rendering first rows… · row 2 hidden';
-      const moreButton=document.getElementById('excelLoadMoreBtn');
-      moreButton.addEventListener('click',()=>{ void appendWorkbookRows(150); });
-      attachExcelColumnResizers();
-      updatePreviewZoom(activePreviewScale);
-      void appendWorkbookRows(initialRows);
-    }
-
-    async function expandPartialWorkbook(state, remainingRows) {
-      const cache = cachedPreviewWorkbook;
-      if (!cache || cache.id !== String(activePreviewId) || !cache.arrayBuffer) throw new Error('The original workbook data is no longer available. Close and reopen the preview.');
-      const currentRequest = previewRequestNumber;
-      const targetRows = state.renderedRows + remainingRows;
-      const button = document.getElementById('excelLoadMoreBtn');
-      const note = document.getElementById('excelLoadMoreText');
-      if (button) { button.disabled=true; button.textContent='Loading full worksheet…'; }
-      if (note) note.textContent='Preparing the remaining worksheet data in the background…';
-      const fullWorkbook = await readWorkbookOffMainThread(cache.arrayBuffer, 0);
-      if (currentRequest !== previewRequestNumber || activePreviewRenderState !== state) return;
-      cache.workbook = fullWorkbook;
-      cache.full = true;
-      cache.partial = false;
-      activeWorkbook = fullWorkbook;
-      // Rebuild only when the user asks for rows beyond the fast first-250-row preview.
-      renderWorkbookSheet(activePreviewSheetIndex, targetRows);
-    }
-
-    async function appendWorkbookRows(amount) {
-      const state=activePreviewRenderState;
-      if(!state || state.appending || state.finished) return;
-      if (state.fullLoadAvailable && state.nextRowIndex > state.parsedThrough) {
-        try { await expandPartialWorkbook(state, amount); }
-        catch (error) {
-          const retryButton=document.getElementById('excelLoadMoreBtn');
-          if(retryButton){retryButton.disabled=false;retryButton.textContent='Retry loading worksheet';}
-          await showDocflowAlert(error.message || 'Could not load the remaining worksheet.', 'Preview error');
-        }
-        return;
-      }
-      const tbody=document.getElementById('excelPreviewTbody');
-      const button=document.getElementById('excelLoadMoreBtn');
-      const noteText=document.getElementById('excelLoadMoreText');
-      if(!tbody) return;
-      state.appending=true;
-      if(button){button.disabled=true;button.textContent='Loading…';}
-      let added=0;
-      try {
-        while(added<amount && state.nextRowIndex<=Math.min(state.lastUsedRow,state.parsedThrough)) {
-          if(activePreviewRenderState!==state) return;
-          let html='';
-          let batchAdded=0;
-          while(batchAdded<25 && added<amount && state.nextRowIndex<=Math.min(state.lastUsedRow,state.parsedThrough)) {
-            const r=state.nextRowIndex++;
-            if(r===1) continue; // row 2 remains hidden
-            const rowHeight=getExcelRowHeight(state.rowMeta[r]);
-            if(rowHeight<=0) continue;
-            html+='<tr style="height:'+rowHeight+'px"><th class="excel-rownum">'+(r+1)+'</th>';
-            for(let j=0;j<state.visibleCols.length;j++) {
-              const colInfo=state.visibleCols[j], c=colInfo.index, key=r+':'+c;
-              if(state.covered.has(key)) continue;
-              const cell=colInfo.hidden?null:state.sheet[colInfo.addressPrefix+(r+1)];
-              const value=cell?getExcelCellValue(cell):'';
-              const merge=state.mergeAt.get(key);
-              const rowSpan=merge?merge.rowSpan:1, colSpan=merge?merge.colSpan:1;
-              const classes=['excel-cell'];
-              if(colInfo.width<=18) classes.push('excel-narrow-cell');
-              if(value==='') classes.push('excel-spacer-cell');
-              if(r===state.printTop && c>=state.printLeft && c<=state.printRight) classes.push('excel-print-edge-top');
-              if(r===state.printBottom && c>=state.printLeft && c<=state.printRight) classes.push('excel-print-edge-bottom');
-              if(c===state.printLeft && r>=state.printTop && r<=state.printBottom) classes.push('excel-print-edge-left');
-              if(c===state.printRight && r>=state.printTop && r<=state.printBottom) classes.push('excel-print-edge-right');
-              if(state.breaks.rowBreaks.has(r)) classes.push('excel-page-break-bottom');
-              if(state.breaks.colBreaks.has(c)) classes.push('excel-page-break-right');
-              if(merge) classes.push('excel-merged');
-              const height=merge?merge.height:rowHeight;
-              const css=cell&&cell.s?getExcelCellCss(cell):'';
-              const hiddenTitle=colInfo.hidden?' title="Hidden column '+colInfo.addressPrefix+' · retained as a narrow spacer"':'';
-              html+='<td class="'+classes.join(' ')+'"'+hiddenTitle+(rowSpan>1?' rowspan="'+rowSpan+'"':'')+(colSpan>1?' colspan="'+colSpan+'"':'')+' style="height:'+height+'px;'+(css?css+';':'')+'">'+(value===''?'':escapeHtml(value))+'</td>';
-            }
-            html+='</tr>';
-            batchAdded++;
-            added++;
-          }
-          if(html) tbody.insertAdjacentHTML('beforeend',html);
-          state.renderedRows+=batchAdded;
-          if(batchAdded) await new Promise(resolve=>requestAnimationFrame(resolve));
-        }
-      } finally {
-        if(activePreviewRenderState===state) {
-          state.appending=false;
-          const reachedParsedEnd=state.nextRowIndex>state.parsedThrough;
-          state.finished=state.nextRowIndex>state.lastUsedRow && !state.fullLoadAvailable;
-          if(noteText) noteText.textContent=state.finished
-            ? 'All '+state.renderedRows.toLocaleString()+' visible worksheet rows are loaded'
-            : reachedParsedEnd && state.fullLoadAvailable
-              ? 'Fast preview loaded. The remaining worksheet is ready when requested.'
-              : 'Showing '+state.renderedRows.toLocaleString()+' rows · load more when needed';
-          if(button) {
-            if(state.finished) button.classList.add('hidden');
-            else {button.classList.remove('hidden');button.disabled=false;button.textContent=reachedParsedEnd && state.fullLoadAvailable ? 'Load remaining worksheet' : 'Load next 150 rows';}
-          }
-          document.getElementById('previewHint').textContent=state.sheetName+' · '+state.renderedRows.toLocaleString()+' rows rendered · row 2 hidden';
-        }
-      }
-    }
-
-    function attachExcelColumnResizers() {
-      const table = document.querySelector('.excel-preview-table');
-      if (!table) return;
-      const colByIndex = new Map(Array.from(table.querySelectorAll('col[data-preview-col]')).map(col => [Number(col.dataset.previewCol), col]));
-      table.querySelectorAll('[data-resize-col]').forEach(handle => {
-        handle.addEventListener('pointerdown', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          const col = colByIndex.get(Number(handle.dataset.resizeCol));
-          if (!col) return;
-          const pointerId = event.pointerId;
-          const startX = event.clientX;
-          const startWidth = parseFloat(col.style.width) || 80;
-          const startTableWidth = parseFloat(table.style.width) || table.getBoundingClientRect().width / activePreviewScale;
-          handle.classList.add('dragging');
-          try { handle.setPointerCapture(pointerId); } catch (_) { /* document listeners still handle the drag */ }
-          const move = moveEvent => {
-            if (moveEvent.pointerId !== pointerId) return;
-            // Convert screen pixels back to the table's unzoomed CSS pixels.
-            const delta = (moveEvent.clientX - startX) / activePreviewScale;
-            const width = Math.max(4, Math.min(900, startWidth + delta));
-            const appliedDelta = width - startWidth;
-            col.style.width = width + 'px';
-            // Keep the table width in sync so the fixed-layout column width is honored.
-            table.style.width = Math.max(42 + 22 * 4, startTableWidth + appliedDelta) + 'px';
-          };
-          const finish = finishEvent => {
-            if (finishEvent && finishEvent.pointerId !== undefined && finishEvent.pointerId !== pointerId) return;
-            handle.classList.remove('dragging');
-            document.removeEventListener('pointermove', move);
-            document.removeEventListener('pointerup', finish);
-            document.removeEventListener('pointercancel', finish);
-          };
-          document.addEventListener('pointermove', move, { passive:false });
-          document.addEventListener('pointerup', finish);
-          document.addEventListener('pointercancel', finish);
-        });
-      });
-    }
-
-    async function addFriendFromInput(button) {
-      const input=document.getElementById('friendEmailInput');
-      const email=(input?.value||'').trim();
-      if(!email) { await showDocflowAlert('Enter your friend’s registered DOCFLOW email.', 'Add a friend'); return; }
-      if(button) button.disabled=true;
-      try {
-        const result=await apiCall('addFriend',{token:sessionToken,email});
-        const friend=result.friend;
-        if(!dashboardData.friends.some(item=>item.friend_id===friend.friend_id)) dashboardData.friends.push(friend);
-        if(input) input.value='';
-        updateDashboardDisplay(true);
-      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
-      finally { if(button) button.disabled=false; }
-    }
-    async function removeFriend(friendId, button) {
-      if(!await showDocflowConfirm('Remove this friend? They will no longer see your available jobs.', 'Remove friend', {confirmLabel:'Remove', danger:true})) return;
-      if(button) button.disabled=true;
-      try {
-        await apiCall('removeFriend',{token:sessionToken,friendId});
-        dashboardData.friends=dashboardData.friends.filter(item=>item.friend_id!==friendId);
-        updateDashboardDisplay(true);
-      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
-      finally { if(button) button.disabled=false; }
-    }
-    async function claimJobAndDownload(id) {
-      const doc=dashboardData.collaborating.find(item=>String(item.id)===String(id));
-      if(!doc) throw new Error('This job is not available. Refresh and try again.');
-      const yes=await showDocflowConfirm('Do you want to accept this job? Once accepted, you will be the only collaborator allowed to download the file.', 'Accept job', {confirmLabel:'Accept job'});
-      if(!yes) return;
-      const result=await apiCall('claimDocumentJob',{token:sessionToken,documentId:id});
-      doc.job_status='claimed';
-      doc.job_claimed_by=currentUser.id;
-      doc.job_claimed_at=result.claimedAt||new Date().toISOString();
-      doc.job_claimed_by_name=currentUser.fullName;
-      doc.job_claimed_by_email=currentUser.email;
-      updateDashboardDisplay(true);
-      await openDocument(id,true);
-    }
-    async function claimOwnJob(id) {
-      const doc=dashboardData.submitted.find(item=>String(item.id)===String(id));
-      if(!doc) throw new Error('This submitted document is not available. Refresh and try again.');
-      if(doc.status!=='approved') throw new Error('You can only accept your own job after the document is approved.');
-      if(doc.job_claimed_by || doc.job_status==='claimed' || doc.job_status==='finished') throw new Error('This job has already been accepted or finished. Refresh the dashboard.');
-      if(!await showDocflowConfirm('Accept this job yourself? Once accepted, it will no longer appear in your friends’/collaborators’ My jobs list. You can mark it Finished when your work is complete.', 'Take your own job', {confirmLabel:'Accept my job'})) return;
-      // The backend must verify the authenticated user is the document owner before allowing this owner claim.
-      const result=await apiCall('claimDocumentJob',{token:sessionToken,documentId:id,claimAsOwner:true});
-      doc.job_status='claimed';
-      doc.job_claimed_by=currentUser.id;
-      doc.job_claimed_at=result.claimedAt||new Date().toISOString();
-      doc.job_claimed_by_name=currentUser.fullName;
-      doc.job_claimed_by_email=currentUser.email;
-      updateDashboardDisplay(true);
-      void refreshDashboard({silent:true});
-    }
-
-    async function finishOwnJob(id) {
-      const doc=dashboardData.submitted.find(item=>String(item.id)===String(id));
-      if(!doc) throw new Error('This submitted document is not available. Refresh and try again.');
-      const isMine=doc.job_claimed_by===currentUser?.id ||
-        String(doc.job_claimed_by_email||'').trim().toLowerCase()===String(currentUser?.email||'').trim().toLowerCase();
-      if(!isMine || doc.job_status!=='claimed') throw new Error('You must accept this job yourself before marking it Finished.');
-      if(!await showDocflowConfirm('Mark your own job as FINISHED? It will remain hidden from your friends/collaborators.', 'Finish your job', {confirmLabel:'Mark finished'})) return;
-      const result=await apiCall('finishDocumentJob',{token:sessionToken,documentId:id});
-      doc.job_status='finished';
-      doc.job_finished_at=result.finishedAt||new Date().toISOString();
-      updateDashboardDisplay(true);
-      void refreshDashboard({silent:true});
-    }
-
-    async function finishCollaboratorJob(id) {
-      const doc=dashboardData.collaborating.find(item=>String(item.id)===String(id));
-      if(!doc) throw new Error('This job is not available. Refresh and try again.');
-      if(!await showDocflowConfirm('Mark this job as FINISHED? Other friends will still not be able to download it.', 'Finish job', {confirmLabel:'Mark finished'})) return;
-      const result=await apiCall('finishDocumentJob',{token:sessionToken,documentId:id});
-      doc.job_status='finished';
-      doc.job_finished_at=result.finishedAt||new Date().toISOString();
-      updateDashboardDisplay(true);
-      void refreshDashboard({silent:true});
-    }
-
-    async function reviewAction(id, decision) {
-      const field=document.getElementById('comment-'+id);
-      const comment=field?field.value.trim():'';
-      const prompt=decision==='approved'?'Approve this document?':'Reject this document?';
-      if(!await showDocflowConfirm(prompt, decision==='approved'?'Approve document':'Reject document', {confirmLabel:decision==='approved'?'Approve':'Reject', danger:decision!=='approved'})) return;
-      dashboardMutationDepth++;
-      try {
-        await apiCall('reviewDocument',{token:sessionToken,documentId:id,decision,comment});
-        const doc=dashboardData.assigned.find(item=>String(item.id)===String(id));
-        if(doc){
-          doc.status=decision;
-          doc.reviewer_comment=comment;
-          doc.reviewed_at=new Date().toISOString();
-          doc.updated_at=doc.reviewed_at;
-        }
-        updateDashboardDisplay(true);
-      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
-      finally {
-        dashboardMutationDepth=Math.max(0,dashboardMutationDepth-1);
-        void refreshDashboard({silent:true});
-      }
-    }
-    document.getElementById('previewDownloadBtn').addEventListener('click', async()=>{
-      if (!activePreviewId || !activePreviewCanDownload) return;
-      const button = document.getElementById('previewDownloadBtn');
+      const button = $('saveButton');
       button.disabled = true;
-      try { await openDocument(activePreviewId, true); }
-      catch (error) { await showDocflowAlert(error.message, 'Download error'); }
-      finally { button.disabled = false; }
-    });
-    document.getElementById('previewTabs').addEventListener('click', event=>{
-      const tab = event.target.closest('[data-preview-sheet]');
-      if (tab) renderWorkbookSheet(Number(tab.dataset.previewSheet));
-    });
-    document.getElementById('previewZoomOut').addEventListener('click',()=>updatePreviewZoom(activePreviewScale-0.1));
-    document.getElementById('previewZoomIn').addEventListener('click',()=>updatePreviewZoom(activePreviewScale+0.1));
-    document.getElementById('previewZoomReset').addEventListener('click',()=>updatePreviewZoom(1));
-    document.getElementById('displayNameOverlay').addEventListener('click', event => { if (event.target.id === 'displayNameOverlay') closeDisplayNameEditor(); });
-    document.getElementById('passwordOverlay').addEventListener('click', event => { if (event.target.id === 'passwordOverlay') closePasswordChange(); });
-    document.getElementById('previewOverlay').addEventListener('click', event=>{
-      if (event.target.id === 'previewOverlay') closePreview();
-    });
-    document.addEventListener('keydown', event=>{
-      if (event.key === 'Escape' && !document.getElementById('docflowDialogOverlay').classList.contains('hidden')) closeDocflowDialog(false);
-      if (event.key === 'Escape' && !document.getElementById('previewOverlay').classList.contains('hidden')) closePreview();
-      if (event.key === 'Escape' && !document.getElementById('displayNameOverlay').classList.contains('hidden')) closeDisplayNameEditor();
-      if (event.key === 'Escape' && !document.getElementById('passwordOverlay').classList.contains('hidden')) closePasswordChange();
+      button.textContent = 'Saving rule...';
+      try {
+        const result = await apiRequest('add', { title, instructions, meetingAt });
+        if (!result || !result.ok) throw new Error(result && result.error ? result.error : 'The rule could not be saved.');
+        state.rules = sortRules([result.rule, ...state.rules.filter((item) => item.id !== result.rule.id)]);
+        $('ruleForm').reset();
+        setDefaultMeetingDate();
+        $('titleSearch').value = '';
+        renderRules();
+        showToast('Company rule saved to Google Sheets.');
+      } catch (error) {
+        showToast(error.message || 'Could not save the rule.', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Save company rule';
+      }
     });
 
-    document.addEventListener('click', async event=>{
-      const btn=event.target.closest('[data-action]'); if(!btn) return;
-      const action=btn.dataset.action, id=btn.dataset.id;
-      btn.disabled=true;
-      try {
-        if(action==='download') await openDocument(id,true);
-        if(action==='preview') await previewDocument(id);
-        if(action==='approve'||action==='reject') await reviewAction(id,action==='approve'?'approved':'rejected');
-        if(action==='add-friend') await addFriendFromInput(btn);
-        if(action==='remove-friend') await removeFriend(btn.dataset.friendId,btn);
-        if(action==='claim-job') await claimJobAndDownload(id);
-        if(action==='claim-own-job') await claimOwnJob(id);
-        if(action==='finish-own-job') await finishOwnJob(id);
-        if(action==='download-job') await openDocument(id,true);
-        if(action==='finish-job') await finishCollaboratorJob(id);
-      } catch(err) { await showDocflowAlert(err.message, 'DOCFLOW error'); }
-      finally { btn.disabled=false; }
+    $('titleSearch').addEventListener('input', () => {
+      window.clearTimeout(state.searchTimer);
+      state.searchTimer = window.setTimeout(renderRules, 120);
     });
-    document.getElementById('otpCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
-    // Start restoring the saved session immediately. The startup screen stays visible
-    // until session validation finishes, so the login form never flashes during refresh.
-    void initializeApp();
+
+    $('lockButton').addEventListener('click', () => {
+      sessionStorage.removeItem('companyRulesPin');
+      state.pin = '';
+      state.rules = [];
+      $('appContent').hidden = true;
+      $('loginOverlay').hidden = false;
+      $('accessPin').value = '';
+      $('loginError').style.display = 'none';
+      setConnected(false);
+    });
+
+    setDefaultMeetingDate();
+    const savedPin = sessionStorage.getItem('companyRulesPin');
+    if (savedPin) connect(savedPin);
   </script>
 </body>
 </html>
