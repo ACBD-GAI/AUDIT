@@ -91,7 +91,7 @@
   <header class="topbar">
     <div class="shell topinner">
       <div class="brand"><div class="brandmark">D</div><div>DOCFLOW<small>DOCUMENT APPROVAL PORTAL</small></div></div>
-      <div class="topright"><span class="onlinewrap"><i class="online"></i>Secure workspace</span><button id="changePasswordBtn" class="btn btn-line hidden" type="button" onclick="openPasswordChange()">Change password</button><button id="signOutBtn" class="btn btn-line hidden" type="button" onclick="signOut()">Sign out</button></div>
+      <div class="topright"><span class="onlinewrap"><i class="online"></i>Secure workspace</span><button id="editDisplayNameBtn" class="btn btn-line hidden" type="button" onclick="openDisplayNameEditor()">Edit name</button><button id="changePasswordBtn" class="btn btn-line hidden" type="button" onclick="openPasswordChange()">Change password</button><button id="signOutBtn" class="btn btn-line hidden" type="button" onclick="signOut()">Sign out</button></div>
     </div>
   </header>
 
@@ -176,6 +176,25 @@
     </section>
     <div class="footer">DOCFLOW · Independent employee document approval workspace</div>
   </main>
+
+  <div id="displayNameOverlay" class="password-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="displayNameDialogTitle">
+    <section class="password-dialog">
+      <header class="password-dialog-head">
+        <div><div class="eyebrow">Your DOCFLOW profile</div><h2 id="displayNameDialogTitle">Change display name</h2><p id="displayNameEmail" class="preview-meta"></p></div>
+        <button class="btn btn-line preview-close" type="button" aria-label="Close" onclick="closeDisplayNameEditor()">✕</button>
+      </header>
+      <div class="password-dialog-body">
+        <div id="displayNameNotice" class="notice hidden"></div>
+        <p class="sub" style="margin-bottom:16px">Choose the name or nickname other DOCFLOW users will see. This updates your name across document submissions, reviews, friends and job activities.</p>
+        <div class="field"><label for="displayNameInput">DISPLAY NAME / NICKNAME</label><input id="displayNameInput" type="text" maxlength="50" autocomplete="nickname" placeholder="Enter the name you want others to see"></div>
+        <p class="hint" style="margin-top:-5px;margin-bottom:15px">Use 2–50 characters. Your login email and password will not change.</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn btn-line" type="button" onclick="closeDisplayNameEditor()">Cancel</button>
+          <button class="btn btn-primary" id="saveDisplayNameBtn" type="button" onclick="saveDisplayName()">Save display name</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <div id="passwordOverlay" class="password-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="passwordDialogTitle">
     <section class="password-dialog">
@@ -551,6 +570,56 @@
       }
     }
 
+    function openDisplayNameEditor() {
+      if (!currentUser || !sessionToken) return;
+      document.getElementById('displayNameEmail').textContent = currentUser.email || '';
+      document.getElementById('displayNameInput').value = currentUser.fullName || '';
+      hideNotice('displayNameNotice');
+      document.getElementById('displayNameOverlay').classList.remove('hidden');
+      window.setTimeout(() => document.getElementById('displayNameInput').focus(), 0);
+    }
+
+    function closeDisplayNameEditor() {
+      document.getElementById('displayNameOverlay').classList.add('hidden');
+      hideNotice('displayNameNotice');
+    }
+
+    function updateLocalDisplayNames() {
+      if (!currentUser) return;
+      const name = currentUser.fullName || currentUser.email;
+      const allDocs = [...dashboardData.submitted, ...dashboardData.assigned, ...dashboardData.collaborating];
+      allDocs.forEach(doc => {
+        if (doc.uploaded_by === currentUser.id) doc.uploader_name = name;
+        if (doc.reviewer_id === currentUser.id) doc.reviewer_name = name;
+        if (doc.job_claimed_by === currentUser.id) doc.job_claimed_by_name = name;
+      });
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userAvatar').textContent = String(name).trim().charAt(0).toUpperCase() || 'U';
+      updateDashboardDisplay(true);
+    }
+
+    async function saveDisplayName() {
+      const input = document.getElementById('displayNameInput');
+      const name = String(input.value || '').trim().replace(/\s+/g, ' ');
+      if (name.length < 2 || name.length > 50) {
+        return showNotice('displayNameNotice', 'Your display name must be 2 to 50 characters.');
+      }
+      setBusy('saveDisplayNameBtn', true, 'Saving name...');
+      try {
+        const updated = await apiCall('updateProfileName', { token: sessionToken, fullName: name });
+        currentUser = { ...currentUser, ...updated };
+        currentUser.fullName = updated.fullName || name;
+        updateLocalDisplayNames();
+        closeDisplayNameEditor();
+        await showDocflowAlert('Your display name has been updated across DOCFLOW.', 'Profile updated');
+        void refreshDashboard({ silent: true });
+      } catch (err) {
+        showNotice('displayNameNotice', err.message || 'Could not update your display name.');
+      } finally {
+        setBusy('saveDisplayNameBtn', false);
+      }
+    }
+
     function openPasswordChange() {
       if (!currentUser || !sessionToken) return;
       document.getElementById('changePasswordEmail').textContent = currentUser.email;
@@ -644,6 +713,7 @@
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.remove('hidden');
       document.getElementById('changePasswordBtn').classList.remove('hidden');
+      document.getElementById('editDisplayNameBtn').classList.remove('hidden');
       startDashboardSync();
     }
     function isInvalidSessionError(error) {
@@ -692,6 +762,7 @@
       document.getElementById('authView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.add('hidden');
       document.getElementById('changePasswordBtn').classList.add('hidden');
+      document.getElementById('editDisplayNameBtn').classList.add('hidden');
     }
     function showStartup(message, title='Restoring your workspace…', withActions=false) {
       document.getElementById('authView').classList.add('hidden');
@@ -1627,6 +1698,7 @@
     document.getElementById('previewZoomOut').addEventListener('click',()=>updatePreviewZoom(activePreviewScale-0.1));
     document.getElementById('previewZoomIn').addEventListener('click',()=>updatePreviewZoom(activePreviewScale+0.1));
     document.getElementById('previewZoomReset').addEventListener('click',()=>updatePreviewZoom(1));
+    document.getElementById('displayNameOverlay').addEventListener('click', event => { if (event.target.id === 'displayNameOverlay') closeDisplayNameEditor(); });
     document.getElementById('passwordOverlay').addEventListener('click', event => { if (event.target.id === 'passwordOverlay') closePasswordChange(); });
     document.getElementById('previewOverlay').addEventListener('click', event=>{
       if (event.target.id === 'previewOverlay') closePreview();
@@ -1634,6 +1706,7 @@
     document.addEventListener('keydown', event=>{
       if (event.key === 'Escape' && !document.getElementById('docflowDialogOverlay').classList.contains('hidden')) closeDocflowDialog(false);
       if (event.key === 'Escape' && !document.getElementById('previewOverlay').classList.contains('hidden')) closePreview();
+      if (event.key === 'Escape' && !document.getElementById('displayNameOverlay').classList.contains('hidden')) closeDisplayNameEditor();
       if (event.key === 'Escape' && !document.getElementById('passwordOverlay').classList.contains('hidden')) closePasswordChange();
     });
 
